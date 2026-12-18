@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCE-GO 2026 — Ecossistema Interativo DevOps, Plataformas &amp; IA (Banca FCC)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slatex: {
+              950: '#060913',
+              900: '#0b1120',
+              850: '#10182c',
+              800: '#162038',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --mouse-x: 50vw;
+      --mouse-y: 30vh;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #060913;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Fundo técnico com grade sutil e holofote dinâmico que segue o mouse */
+    .bg-tech-grid {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+
+    .cursor-spotlight {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(
+        650px circle at var(--mouse-x) var(--mouse-y),
+        rgba(56, 189, 248, 0.10),
+        rgba(139, 92, 246, 0.05) 40%,
+        transparent 75%
+      );
+      transition: opacity 0.3s ease;
+    }
+
+    /* Cartões com efeito 3D Tilt e borda luminosa reativa ao mouse */
+    .tilt-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+      will-change: transform;
+    }
+
+    .tilt-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: radial-gradient(
+        320px circle at var(--card-x, 50%) var(--card-y, 50%),
+        rgba(56, 189, 248, 0.55),
+        transparent 70%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .tilt-card:hover::before {
+      opacity: 1;
+    }
+
+    .tilt-card:hover {
+      box-shadow: 0 20px 45px -15px rgba(2, 132, 199, 0.28);
+    }
+
+    /* Animações do Diagrama Infinito DevOps (∞) */
+    .wire-line {
+      stroke-dasharray: 6 6;
+      animation: wireFlow 18s linear infinite;
+      transition: stroke 0.3s ease, stroke-width 0.3s ease, opacity 0.3s ease;
+    }
+
+    .wire-line.active-wire {
+      stroke-dasharray: 8 4;
+      animation: wireFlowFast 1.4s linear infinite;
+      filter: drop-shadow(0 0 6px currentColor);
+    }
+
+    @keyframes wireFlow {
+      to {
+        stroke-dashoffset: -240;
+      }
+    }
+
+    @keyframes wireFlowFast {
+      to {
+        stroke-dashoffset: -48;
+      }
+    }
+
+    .stage-segment {
+      cursor: pointer;
+      transition: filter 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+      transform-origin: center;
+    }
+
+    .stage-segment:hover {
+      filter: brightness(1.22) drop-shadow(0 0 10px rgba(255, 255, 255, 0.35));
+    }
+
+    .stage-segment.selected-stage {
+      filter: brightness(1.3) drop-shadow(0 0 14px rgba(56, 189, 248, 0.85));
+    }
+
+    .tool-node {
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    .tool-node:hover {
+      filter: drop-shadow(0 8px 18px rgba(56, 189, 248, 0.45));
+    }
+
+    .tool-node.highlighted-node rect.node-box {
+      stroke-width: 3.5;
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.7));
+    }
+
+    .tool-node.dimmed-node {
+      opacity: 0.32;
+    }
+
+    /* Pulso do pacote na esteira */
+    @keyframes packetPulse {
+      0%, 100% { r: 9; opacity: 1; }
+      50% { r: 13; opacity: 0.75; }
+    }
+
+    .pipeline-packet {
+      animation: packetPulse 1s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060913;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+
+    /* Animação suave de entrada do modal */
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-modal {
+      animation: modalIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-tech-grid min-h-screen relative selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Holofote interativo que acompanha o ponteiro do mouse -->
+  <div id="cursorSpotlight" class="cursor-spotlight"></div>
+
+  <!-- Barra de Navegação Superior Fixa -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-slatex-950/80 border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 font-mono font-extrabold text-white text-sm">
+          TCE
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-tight text-white text-sm sm:text-base">TCE-GO 2026</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              Cargo B02 • Banca FCC
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden md:block">Mapa Interativo de Plataformas, Pipeline DevOps, Dados, IA &amp; Governança</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-2 sm:gap-3">
+        <a href="#pipeline-section" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition">
+          Pipeline ∞
+        </a>
+        <a href="#explorer-section" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition">
+          Catálogo Edital
+        </a>
+        <button id="btnOpenExclusions" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition flex items-center gap-1.5">
+          <span>🚫</span>
+          <span class="hidden sm:inline">O que NÃO cai</span>
+          <span class="sm:hidden">Fora</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="relative z-10 max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16">
+
+    <!-- HERO SECTION -->
+    <section class="relative rounded-3xl bg-gradient-to-br from-slate-900/90 via-slatex-900/95 to-indigo-950/60 border border-slate-800/90 p-6 sm:p-10 overflow-hidden shadow-2xl">
+      <div class="absolute -top-24 -right-24 w-80 h-80 bg-sky-500/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-purple-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            100% Alinhado ao Conteúdo Programático de TI (Prova: 17/01/2027)
+          </div>
+          <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
+            Domine cada <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-indigo-400">Plataforma, Pipeline e Modelo</span> cobrado no TCE-GO
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+            Interaja com o <strong>Loop Infinito DevOps (∞)</strong> abaixo para ver quais ferramentas reais do edital atuam no <em>Code, Build, Test, Release, Deploy, Operate e Monitor</em> — e clique em qualquer tecnologia para abrir a ficha completa com arquitetura, exemplos práticos e <strong>pegadinhas da FCC</strong>.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button id="heroRunPipelineBtn" type="button" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition transform hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+              Simular Esteira CI/CD ao Vivo
+            </button>
+            <a href="#explorer-section" class="px-5 py-3 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 font-semibold text-sm border border-slate-700 transition">
+              Explorar Todas as <span id="heroTotalBtnCount">42</span> Tecnologias
+            </a>
+          </div>
+        </div>
+
+        <!-- Mini Painel de Estatísticas do Edital -->
+        <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-4">
+            <div class="text-2xl font-black text-sky-400">8 Etapas</div>
+            <div class="text-xs text-slate-400 mt-1">Ciclo contínuo Dev + Ops mapeado no edital</div>
+          </div>
+          <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-4">
+            <div class="text-2xl font-black text-emerald-400" id="heroTotalStat">42 Itens</div>
+            <div class="text-xs text-slate-400 mt-1">Plataformas, monitoramento, BDs e agentes de IA</div>
+          </div>
+          <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-4">
+            <div class="text-2xl font-black text-amber-400">45 Questões</div>
+            <div class="text-xs text-slate-400 mt-1">Específicas (Peso 2) + 1 Estudo de Caso</div>
+          </div>
+          <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-4">
+            <div class="text-2xl font-black text-purple-400" id="studiedCounter">0 / 42</div>
+            <div class="text-xs text-slate-400 mt-1">Tecnologias revisadas por você</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 1: PIPELINE INTERATIVA DEVOPS (LOOP INFINITO IGUAL AO PRINT, ADAPTADO AO EDITAL TCE-GO 2026) -->
+    <section id="pipeline-section" class="space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-sky-400 font-bold">Esteira Interativa • Clique nas etapas ou nos ícones</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+            Pipeline DevOps &amp; DevSecOps (Edital TCE-GO 2026)
+          </h2>
+          <p class="text-sm text-slate-400 mt-1">
+            Substituímos ferramentas fora do edital (como Chef e Gradle) pelas ferramentas exatas cobradas pela FCC no TCE-GO.
+          </p>
+        </div>
+
+        <!-- Controles da Simulação da Pipeline -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnSimulateFlow" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-semibold text-xs sm:text-sm transition flex items-center gap-2">
+            <span id="simDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="simBtnLabel">Rodar Fluxo Automático</span>
+          </button>
+          <button id="btnResetPipeline" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-medium text-xs sm:text-sm transition">
+            Mostrar Tudo
+          </button>
+        </div>
+      </div>
+
+      <!-- BLOCO 1 ISOLADO: PALCO VISUAL AMPLO DO LOOP INFINITO DEVOPS (100% LARGURA) -->
+      <div class="w-full rounded-3xl bg-slate-900/90 border border-slate-800 p-4 sm:p-8 shadow-2xl relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-2 pb-4 text-xs text-slate-400 font-mono">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800">INPUT: git push / PR</span>
+          <span class="text-sky-400 font-semibold">Clique em qualquer arco (BUILD, DEPLOY...) ou ícone conectado para ver os detalhes abaixo</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800">OUTPUT: Produção + Telemetria</span>
+        </div>
+
+        <div class="w-full overflow-hidden">
+          <svg id="devopsInfinitySvg" viewBox="0 0 1180 650" class="w-full h-auto max-h-[760px] mx-auto select-none">
+            <defs>
+              <!-- Gradientes e sombras -->
+              <filter id="glowSoft" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            <!-- Linhas de Conexão (Wires) entre as etapas do ∞ e as ferramentas do Edital -->
+            <g id="pipelineWires" stroke-width="2.5" fill="none" opacity="0.68">
+              <!-- CODE Wires -->
+              <path data-stage="code" class="wire-line" stroke="#3b82f6" d="M 365 224 L 261 122" />
+              <path data-stage="code" class="wire-line" stroke="#3b82f6" d="M 405 216 L 411 116" />
+              <path data-stage="code" class="wire-line" stroke="#10b981" d="M 465 232 L 568 116" />
+
+              <!-- BUILD Wires -->
+              <path data-stage="build" class="wire-line" stroke="#eab308" d="M 272 292 L 166 233" />
+              <path data-stage="build" class="wire-line" stroke="#eab308" d="M 272 360 L 166 406" />
+
+              <!-- TEST Wires -->
+              <path data-stage="test" class="wire-line" stroke="#8b5cf6" d="M 335 422 L 104 528" />
+              <path data-stage="test" class="wire-line" stroke="#8b5cf6" d="M 398 434 L 266 528" />
+
+              <!-- RELEASE Wires -->
+              <path data-stage="release" class="wire-line" stroke="#ec4899" d="M 548 360 L 428 528" />
+
+              <!-- DEPLOY Wires -->
+              <path data-stage="deploy" class="wire-line" stroke="#f97316" d="M 730 226 L 723 116" />
+              <path data-stage="deploy" class="wire-line" stroke="#f97316" d="M 805 218 L 880 122" />
+
+              <!-- OPERATE Wires -->
+              <path data-stage="operate" class="wire-line" stroke="#ef4444" d="M 906 285 L 1014 213" />
+              <path data-stage="operate" class="wire-line" stroke="#ef4444" d="M 910 355 L 1014 378" />
+
+              <!-- MONITOR Wires (Prometheus/Grafana, Zabbix/OTel, Stack EFK) -->
+              <path data-stage="monitor" class="wire-line" stroke="#06b6d4" d="M 750 432 L 752 528" />
+              <path data-stage="monitor" class="wire-line" stroke="#06b6d4" d="M 825 424 L 914 528" />
+              <path data-stage="monitor" class="wire-line" stroke="#06b6d4" d="M 872 404 L 1076 528" />
+
+              <!-- PLAN Wires -->
+              <path data-stage="plan" class="wire-line" stroke="#14b8a6" d="M 624 355 L 590 528" />
+            </g>
+
+            <!-- LOOP INFINITO DEVOPS (8 SEGMENTOS CLICÁVEIS AMPLIADOS) -->
+            <g id="infinityLoopGroup">
+              <!-- Trilho base escuro -->
+              <path d="M 590 325 C 510 210, 270 195, 270 325 C 270 455, 510 440, 590 325 C 670 210, 910 195, 910 325 C 910 455, 670 440, 590 325 Z"
+                    fill="none" stroke="#0f172a" stroke-width="58" stroke-linecap="round" />
+
+              <!-- 1. CODE (Topo Esquerda - Azul) -->
+              <g class="stage-segment" data-stage="code" onclick="selectPipelineStage('code')">
+                <path d="M 294 260 C 345 202, 465 212, 536 278" fill="none" stroke="#2563eb" stroke-width="46" stroke-linecap="round" />
+                <text x="405" y="238" fill="#ffffff" font-size="15" font-weight="800" text-anchor="middle" letter-spacing="1.2">CODE</text>
+              </g>
+
+              <!-- 2. BUILD (Extrema Esquerda - Amarelo/Âmbar) -->
+              <g class="stage-segment" data-stage="build" onclick="selectPipelineStage('build')">
+                <path d="M 290 388 C 256 346, 256 304, 290 262" fill="none" stroke="#eab308" stroke-width="46" stroke-linecap="round" />
+                <text x="272" y="328" fill="#0f172a" font-size="14" font-weight="900" text-anchor="middle" transform="rotate(-90 272 328)" letter-spacing="1.2">BUILD</text>
+              </g>
+
+              <!-- 3. TEST (Base Esquerda - Roxo) -->
+              <g class="stage-segment" data-stage="test" onclick="selectPipelineStage('test')">
+                <path d="M 505 390 C 438 444, 335 438, 292 390" fill="none" stroke="#7c3aed" stroke-width="46" stroke-linecap="round" />
+                <text x="398" y="428" fill="#ffffff" font-size="15" font-weight="800" text-anchor="middle" letter-spacing="1.2">TEST</text>
+              </g>
+
+              <!-- 4. RELEASE (Diagonal Subindo - Magenta/Pink) -->
+              <g class="stage-segment" data-stage="release" onclick="selectPipelineStage('release')">
+                <path d="M 508 388 L 672 262" fill="none" stroke="#db2777" stroke-width="46" stroke-linecap="round" />
+                <text x="590" y="330" fill="#ffffff" font-size="14" font-weight="800" text-anchor="middle" transform="rotate(-38 590 330)" letter-spacing="1.2">RELEASE</text>
+              </g>
+
+              <!-- 5. DEPLOY (Topo Direita - Laranja) -->
+              <g class="stage-segment" data-stage="deploy" onclick="selectPipelineStage('deploy')">
+                <path d="M 675 260 C 745 210, 848 214, 888 262" fill="none" stroke="#ea580c" stroke-width="46" stroke-linecap="round" />
+                <text x="782" y="238" fill="#ffffff" font-size="15" font-weight="800" text-anchor="middle" letter-spacing="1.2">DEPLOY</text>
+              </g>
+
+              <!-- 6. OPERATE (Extrema Direita - Vermelho) -->
+              <g class="stage-segment" data-stage="operate" onclick="selectPipelineStage('operate')">
+                <path d="M 890 264 C 924 306, 924 344, 890 388" fill="none" stroke="#dc2626" stroke-width="46" stroke-linecap="round" />
+                <text x="908" y="328" fill="#ffffff" font-size="14" font-weight="800" text-anchor="middle" transform="rotate(90 908 328)" letter-spacing="1.2">OPERATE</text>
+              </g>
+
+              <!-- 7. MONITOR (Base Direita - Ciano/Azul) -->
+              <g class="stage-segment" data-stage="monitor" onclick="selectPipelineStage('monitor')">
+                <path d="M 888 390 C 842 440, 740 444, 672 388" fill="none" stroke="#0284c7" stroke-width="46" stroke-linecap="round" />
+                <text x="782" y="428" fill="#ffffff" font-size="15" font-weight="800" text-anchor="middle" letter-spacing="1.2">MONITOR</text>
+              </g>
+
+              <!-- 8. PLAN (Diagonal Descendo - Teal/Esmeralda) -->
+              <g class="stage-segment" data-stage="plan" onclick="selectPipelineStage('plan')">
+                <path d="M 536 278 L 670 386" fill="none" stroke="#0d9488" stroke-width="44" stroke-linecap="round" opacity="0.94" />
+                <text x="608" y="338" fill="#ffffff" font-size="13.5" font-weight="800" text-anchor="middle" transform="rotate(39 608 338)" letter-spacing="1.2">PLAN</text>
+              </g>
+
+              <!-- Rótulos Centrais DEV e OPS -->
+              <text x="395" y="336" fill="#f8fafc" font-size="34" font-weight="900" text-anchor="middle" letter-spacing="3" pointer-events="none">DEV</text>
+              <text x="785" y="336" fill="#f8fafc" font-size="34" font-weight="900" text-anchor="middle" letter-spacing="3" pointer-events="none">OPS</text>
+            </g>
+
+            <!-- NÓS DE FERRAMENTAS DO EDITAL TCE-GO 2026 CONECTADOS AO LOOP (AMPLIADOS) -->
+            <g id="toolNodesGroup">
+              <!-- CODE: Git -->
+              <g class="tool-node" data-stage="code" data-tech="git" onclick="openTechModal('git')">
+                <rect class="node-box" x="195" y="26" width="132" height="96" rx="18" fill="#0f172a" stroke="#3b82f6" stroke-width="2.2" />
+                <polygon points="261,42 279,60 261,78 243,60" fill="#f05032" />
+                <circle cx="261" cy="53" r="2.8" fill="#fff" />
+                <circle cx="261" cy="67" r="2.8" fill="#fff" />
+                <circle cx="269" cy="60" r="2.8" fill="#fff" />
+                <line x1="261" y1="53" x2="261" y2="67" stroke="#fff" stroke-width="2" />
+                <line x1="261" y1="55" x2="269" y2="60" stroke="#fff" stroke-width="2" />
+                <text x="261" y="99" fill="#f1f5f9" font-size="13.5" font-weight="700" text-anchor="middle">Git</text>
+                <text x="261" y="114" fill="#94a3b8" font-size="10.5" text-anchor="middle">DVCS / Branches</text>
+              </g>
+
+              <!-- CODE: GitHub & GitLab -->
+              <g class="tool-node" data-stage="code" data-tech="github-gitlab" onclick="openTechModal('github-gitlab')">
+                <rect class="node-box" x="342" y="20" width="138" height="96" rx="18" fill="#0f172a" stroke="#3b82f6" stroke-width="2.2" />
+                <path d="M 394 64 L 401 44 L 411 60 L 421 44 L 428 64 L 411 76 Z" fill="#fc6d26" />
+                <text x="411" y="94" fill="#f1f5f9" font-size="13" font-weight="700" text-anchor="middle">GitHub / GitLab</text>
+                <text x="411" y="108" fill="#94a3b8" font-size="10" text-anchor="middle">PR / MR &amp; Repos</text>
+              </g>
+
+              <!-- CODE: Claude Code & Antigravity CLI -->
+              <g class="tool-node" data-stage="code" data-tech="agentes-cli" onclick="openTechModal('agentes-cli')">
+                <rect class="node-box" x="496" y="20" width="144" height="96" rx="18" fill="#0f172a" stroke="#10b981" stroke-width="2.2" />
+                <rect x="548" y="38" width="40" height="28" rx="6" fill="#10b981" fill-opacity="0.2" stroke="#10b981" stroke-width="2" />
+                <text x="568" y="57" fill="#34d399" font-size="12" font-family="JetBrains Mono" font-weight="700" text-anchor="middle">&gt;_IA</text>
+                <text x="568" y="88" fill="#f1f5f9" font-size="13" font-weight="700" text-anchor="middle">Agentes CLI</text>
+                <text x="568" y="103" fill="#6ee7b7" font-size="10" text-anchor="middle">Claude / Antigravity</text>
+              </g>
+
+              <!-- BUILD: Dependências & SemVer -->
+              <g class="tool-node" data-stage="build" data-tech="dependencias" onclick="openTechModal('dependencias')">
+                <rect class="node-box" x="24" y="185" width="142" height="96" rx="18" fill="#0f172a" stroke="#eab308" stroke-width="2.2" />
+                <rect x="77" y="202" width="36" height="27" rx="5" fill="#eab308" fill-opacity="0.2" stroke="#eab308" stroke-width="2" />
+                <text x="95" y="220" fill="#fde047" font-size="11.5" font-family="JetBrains Mono" font-weight="700" text-anchor="middle">{ }</text>
+                <text x="95" y="250" fill="#f1f5f9" font-size="13" font-weight="700" text-anchor="middle">Build &amp; Deps</text>
+                <text x="95" y="265" fill="#94a3b8" font-size="10" text-anchor="middle">Lockfile / SemVer</text>
+              </g>
+
+              <!-- BUILD: SAST & SCA (DevSecOps) -->
+              <g class="tool-node" data-stage="build" data-tech="devsecops" onclick="openTechModal('devsecops')">
+                <rect class="node-box" x="24" y="358" width="142" height="96" rx="18" fill="#0f172a" stroke="#eab308" stroke-width="2.2" />
+                <path d="M 95 374 L 111 381 V 393 C 111 402 104 409 95 412 C 86 409 79 402 79 393 V 381 Z" fill="#eab308" fill-opacity="0.22" stroke="#facc15" stroke-width="2" />
+                <text x="95" y="429" fill="#f1f5f9" font-size="13" font-weight="700" text-anchor="middle">SAST &amp; SCA</text>
+                <text x="95" y="444" fill="#94a3b8" font-size="10" text-anchor="middle">Análise Estática</text>
+              </g>
+
+              <!-- TEST: Testes Automatizados (Triple A) -->
+              <g class="tool-node" data-stage="test" data-tech="testes" onclick="openTechModal('testes')">
+                <rect class="node-box" x="31" y="528" width="146" height="96" rx="18" fill="#0f172a" stroke="#8b5cf6" stroke-width="2.2" />
+                <circle cx="104" cy="557" r="15" fill="#8b5cf6" fill-opacity="0.2" stroke="#a78bfa" stroke-width="2" />
+                <path d="M 97 557 L 102 562 L 111 552" stroke="#a78bfa" stroke-width="2.4" fill="none" stroke-linecap="round" />
+                <text x="104" y="592" fill="#f1f5f9" font-size="13" font-weight="700" text-anchor="middle">Testes Auto</text>
+                <text x="104" y="607" fill="#94a3b8" font-size="10" text-anchor="middle">Unit / Int / E2E</text>
+              </g>
+
+              <!-- TEST: DAST & Quality Gates -->
+              <g class="tool-node" data-stage="test" data-tech="devsecops" onclick="openTechModal('devsecops')">
+                <rect class="node-box" x="193" y="528" width="146" height="96" rx="18" fill="#0f172a" stroke="#8b5cf6" stroke-width="2.2" />
+                <circle cx="266" cy="557" r="15" fill="#8b5cf6" fill-opacity="0.2" stroke="#c084fc" stroke-width="2" />
+                <text x="266" y="561" fill="#e9d5ff" font-size="10.5" font-weight="800" text-anchor="middle">DAST</text>
+                <text x="266" y="592" fill="#f1f5f9" font-size="13" font-weight="700" text-anchor="middle">DAST &amp; OWASP</text>
+                <text x="266" y="607" fill="#94a3b8" font-size="10" text-anchor="middle">Caixa-Preta / Gate</text>
+              </g>
+
+              <!-- RELEASE: Container Registry & Artefato Imutável -->
+              <g class="tool-node" data-stage="release" data-tech="docker" onclick="openTechModal('docker')">
+                <rect class="node-box" x="355" y="528" width="146" height="96" rx="18" fill="#0f172a" stroke="#ec4899" stroke-width="2.2" />
+                <rect x="410" y="544" width="36" height="25" rx="5" fill="#ec4899" fill-opacity="0.22" stroke="#f472b6" stroke-width="2" />
+                <text x="428" y="561" fill="#fbcfe8" font-size="10.5" font-weight="800" text-anchor="middle">OCI</text>
+                <text x="428" y="592" fill="#f1f5f9" font-size="13" font-weight="700" text-anchor="middle">Registry &amp; CD</text>
+                <text x="428" y="607" fill="#94a3b8" font-size="10" text-anchor="middle">Artefato Imutável</text>
+              </g>
+
+              <!-- DEPLOY: Docker -->
+              <g class="tool-node" data-stage="deploy" data-tech="docker" onclick="openTechModal('docker')">
+                <rect class="node-box" x="656" y="20" width="134" height="96" rx="18" fill="#0f172a" stroke="#f97316" stroke-width="2.2" />
+                <rect x="705" y="42" width="9" height="8" fill="#38bdf8" />
+                <rect x="716" y="42" width="9" height="8" fill="#38bdf8" />
+                <rect x="727" y="42" width="9" height="8" fill="#38bdf8" />
+                <rect x="716" y="32" width="9" height="8" fill="#38bdf8" />
+                <path d="M 698 53 H 746 C 744 67 730 71 716 71 C 702 71 697 63 698 53 Z" fill="#0284c7" />
+                <text x="723" y="94" fill="#f1f5f9" font-size="13.5" font-weight="700" text-anchor="middle">Docker</text>
+                <text x="723" y="108" fill="#94a3b8" font-size="10" text-anchor="middle">Contêineres</text>
+              </g>
+
+              <!-- DEPLOY: Jenkins / GitHub Actions / ArgoCD -->
+              <g class="tool-node" data-stage="deploy" data-tech="actions-gitlabci" onclick="openTechModal('actions-gitlabci')">
+                <rect class="node-box" x="806" y="26" width="148" height="96" rx="18" fill="#0f172a" stroke="#f97316" stroke-width="2.2" />
+                <circle cx="880" cy="56" r="15" fill="#f97316" fill-opacity="0.2" stroke="#fb923c" stroke-width="2" />
+                <text x="880" y="60" fill="#fed7aa" font-size="10.5" font-weight="800" text-anchor="middle">CI/CD</text>
+                <text x="880" y="95" fill="#f1f5f9" font-size="13" font-weight="700" text-anchor="middle">Jenkins / Actions</text>
+                <text x="880" y="110" fill="#94a3b8" font-size="10" text-anchor="middle">ArgoCD &amp; GitOps</text>
+              </g>
+
+              <!-- OPERATE: Kubernetes -->
+              <g class="tool-node" data-stage="operate" data-tech="kubernetes" onclick="openTechModal('kubernetes')">
+                <rect class="node-box" x="1014" y="165" width="142" height="96" rx="18" fill="#0f172a" stroke="#ef4444" stroke-width="2.2" />
+                <polygon points="1085,180 1101,189 1101,207 1085,216 1069,207 1069,189" fill="#326ce5" fill-opacity="0.3" stroke="#60a5fa" stroke-width="2" />
+                <circle cx="1085" cy="198" r="4.5" fill="#93c5fd" />
+                <text x="1085" y="236" fill="#f1f5f9" font-size="13" font-weight="700" text-anchor="middle">Kubernetes</text>
+                <text x="1085" y="251" fill="#94a3b8" font-size="10" text-anchor="middle">Orquestração K8s</text>
+              </g>
+
+              <!-- OPERATE: Terraform & Ansible (Infraestrutura como Código) -->
+              <g class="tool-node" data-stage="operate" data-tech="terraform-iac" onclick="openTechModal('terraform-iac')">
+                <rect class="node-box" x="1014" y="330" width="142" height="96" rx="18" fill="#0f172a" stroke="#ef4444" stroke-width="2.2" />
+                <polygon points="1074,344 1084,350 1084,361 1074,355" fill="#a855f7" />
+                <polygon points="1086,350 1096,344 1096,355 1086,361" fill="#7c3aed" />
+                <polygon points="1074,358 1084,364 1084,375 1074,369" fill="#9333ea" />
+                <text x="1085" y="397" fill="#f1f5f9" font-size="13" font-weight="700" text-anchor="middle">Terraform &amp; IaC</text>
+                <text x="1085" y="412" fill="#94a3b8" font-size="10" text-anchor="middle">Ansible &amp; Nuvem</text>
+              </g>
+
+              <!-- PLAN: Ágil & Governança (Scrum / PMBOK 8 / PDTI) -->
+              <g class="tool-node" data-stage="plan" data-tech="agil-governanca" onclick="openTechModal('agil-governanca')">
+                <rect class="node-box" x="517" y="528" width="146" height="96" rx="18" fill="#0f172a" stroke="#14b8a6" stroke-width="2.2" />
+                <circle cx="590" cy="557" r="14" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-dasharray="20 7" />
+                <text x="590" y="592" fill="#f1f5f9" font-size="13" font-weight="700" text-anchor="middle">Plan &amp; Ágil</text>
+                <text x="590" y="607" fill="#94a3b8" font-size="9.8" text-anchor="middle">Scrum / PMBOK 8 / PDTI</text>
+              </g>
+
+              <!-- MONITOR 1: Prometheus & Grafana (Métricas & Dashboards) -->
+              <g class="tool-node" data-stage="monitor" data-tech="prometheus" onclick="openTechModal('prometheus')">
+                <rect class="node-box" x="679" y="528" width="146" height="96" rx="18" fill="#0f172a" stroke="#06b6d4" stroke-width="2.2" />
+                <circle cx="752" cy="556" r="14" fill="#f97316" fill-opacity="0.22" stroke="#fb923c" stroke-width="2" />
+                <path d="M 752 547 C 756 551 757 556 754 560 C 752 562 749 561 748 558 C 747 555 750 552 752 547 Z" fill="#fb923c" />
+                <text x="752" y="591" fill="#f1f5f9" font-size="12.2" font-weight="700" text-anchor="middle">Prometheus / Grafana</text>
+                <text x="752" y="606" fill="#67e8f9" font-size="9.6" text-anchor="middle">Métricas Pull &amp; Painéis</text>
+              </g>
+
+              <!-- MONITOR 2: Zabbix & OpenTelemetry (Infraestrutura & Traces) -->
+              <g class="tool-node" data-stage="monitor" data-tech="zabbix" onclick="openTechModal('zabbix')">
+                <rect class="node-box" x="841" y="528" width="146" height="96" rx="18" fill="#0f172a" stroke="#06b6d4" stroke-width="2.2" />
+                <polyline points="891,558 903,558 910,542 919,565 926,551 937,551" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round" />
+                <text x="914" y="591" fill="#f1f5f9" font-size="12.5" font-weight="700" text-anchor="middle">Zabbix &amp; OTel</text>
+                <text x="914" y="606" fill="#67e8f9" font-size="9.6" text-anchor="middle">Infra SNMP • Traces</text>
+              </g>
+
+              <!-- MONITOR 3: Stack EFK / ELK (Elasticsearch, Kibana & Fluentd) -->
+              <g class="tool-node" data-stage="monitor" data-tech="elasticsearch" onclick="openTechModal('elasticsearch')">
+                <rect class="node-box" x="1003" y="528" width="146" height="96" rx="18" fill="#0f172a" stroke="#06b6d4" stroke-width="2.2" />
+                <rect x="1056" y="553" width="7" height="16" rx="1.5" fill="#38bdf8" />
+                <rect x="1068" y="544" width="7" height="25" rx="1.5" fill="#22d3ee" />
+                <rect x="1080" y="549" width="7" height="20" rx="1.5" fill="#a855f7" />
+                <text x="1076" y="591" fill="#f1f5f9" font-size="12.2" font-weight="700" text-anchor="middle">Stack EFK / ELK</text>
+                <text x="1076" y="606" fill="#67e8f9" font-size="9.6" text-anchor="middle">Fluentd • ES • Kibana</text>
+              </g>
+            </g>
+
+            <!-- Pacote animado que percorre o Loop Infinito durante a simulação -->
+            <g id="packetTracker" visibility="hidden">
+              <circle class="pipeline-packet" cx="405" cy="238" r="11" fill="#38bdf8" stroke="#ffffff" stroke-width="3" filter="url(#glowSoft)" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Terminal de Logs da Simulação ao Vivo -->
+        <div class="mt-4 rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5 font-mono text-xs flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 overflow-hidden">
+            <span class="px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 font-bold shrink-0">PIPELINE LOG</span>
+            <span id="pipelineTerminalText" class="text-slate-300 truncate">Pronto. Clique em qualquer etapa do ∞ ou inicie a simulação automática.</span>
+          </div>
+          <span id="pipelineStepBadge" class="text-[11px] text-slate-500 shrink-0">IDLE</span>
+        </div>
+      </div>
+
+      <!-- BLOCO 2 ISOLADO: PAINEL DE INFORMAÇÕES DA ETAPA SELECIONADA (ABAIXO DO DIAGRAMA) -->
+      <div id="stageInspectorCard" class="w-full rounded-3xl bg-slate-900/90 border border-slate-800 p-6 sm:p-8 shadow-xl transition-all duration-300">
+        <!-- Barra superior de navegação rápida entre as 8 estações -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-800">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400 font-bold">
+            Estações da Esteira DevOps (clique para alternar):
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5" id="stageQuickButtons">
+            <!-- Botões gerados via JS -->
+          </div>
+        </div>
+
+        <!-- Conteúdo detalhado da etapa em layout horizontal amplo -->
+        <div id="stageInspectorContent" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Preenchido dinamicamente via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2: CATÁLOGO INTERATIVO COMPLETO DE APLICAÇÕES, PROTOCOLOS, BANCOS E MODELOS -->
+    <section id="explorer-section" class="space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-indigo-400 font-bold">Enciclopédia Visual • Passe o mouse e clique para aprofundar</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+            Plataformas, Protocolos, Bancos &amp; Modelos de IA do Edital
+          </h2>
+          <p class="text-sm text-slate-400 mt-1">
+            Filtre por bloco do edital ou pesquise qualquer termo (ex.: <code class="text-sky-300">Prometheus</code>, <code class="text-sky-300">Grafana</code>, <code class="text-sky-300">Zabbix</code>, <code class="text-sky-300">Kibana</code>, <code class="text-sky-300">MCP</code>, <code class="text-sky-300">RAG</code>).
+          </p>
+        </div>
+
+        <!-- Barra de Busca -->
+        <div class="relative w-full lg:w-80">
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Buscar ferramenta, sigla ou norma..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition"
+          />
+          <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Abas de Filtro por Categoria -->
+      <div class="flex flex-wrap items-center gap-2" id="categoryFilterBar">
+        <button id="catAllBtn" data-cat="all" class="cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/20 transition">
+          Todos (42)
+        </button>
+        <button data-cat="devops" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-sky-500/50 transition">
+          🚀 DevOps, Entrega &amp; Nuvem
+        </button>
+        <button data-cat="monitor" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-cyan-500/50 transition">
+          📊 Monitoramento &amp; Logs (7)
+        </button>
+        <button data-cat="apis" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-purple-500/50 transition">
+          🔐 APIs, Web &amp; Segurança
+        </button>
+        <button data-cat="dados" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-amber-500/50 transition">
+          🗄️ Bancos de Dados &amp; Big Data
+        </button>
+        <button data-cat="ia" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500/50 transition">
+          🤖 IA, Modelos &amp; Agentes
+        </button>
+        <button data-cat="gov" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-indigo-500/50 transition">
+          ⚖️ Governança &amp; Normas TCE-GO
+        </button>
+      </div>
+
+      <!-- Grid Dinâmico de Cartões com Efeito 3D Tilt -->
+      <div id="techCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <!-- Renderizado via JS -->
+      </div>
+
+      <!-- Mensagem quando a busca não retorna resultados -->
+      <div id="emptySearchState" class="hidden rounded-3xl bg-slate-900/60 border border-slate-800 p-10 text-center">
+        <p class="text-slate-300 font-semibold">Nenhuma plataforma ou modelo encontrado com esse filtro.</p>
+        <button id="clearSearchBtn" type="button" class="mt-3 px-4 py-2 rounded-xl bg-sky-500/20 text-sky-300 text-xs font-bold hover:bg-sky-500/30 transition">
+          Limpar filtros
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="relative z-10 border-t border-slate-800/80 bg-slatex-950/90 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div>
+        <strong class="text-slate-200">Guia Interativo TCE-GO 2026</strong> • Técnico de Controle Externo (Especialidade: Tecnologia da Informação — Cargo B02)
+      </div>
+      <div>
+        Foco em Engenharia de Software, DevOps, Dados, IA Agentiva e Padrão Banca FCC
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL / INSPETOR DETALHADO DE CADA TECNOLOGIA -->
+  <div id="techModalBackdrop" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div id="techModalBox" class="animate-modal relative w-full max-w-3xl rounded-3xl bg-slate-900 border border-slate-700/90 shadow-2xl overflow-hidden my-8">
+      <!-- Cabeçalho do Modal -->
+      <div id="modalHeaderBar" class="p-6 border-b border-slate-800 flex items-start justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div id="modalIconWrap" class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-bold shrink-0"></div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="modalCategoryBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider"></span>
+              <span id="modalPriorityBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30"></span>
+            </div>
+            <h3 id="modalTitle" class="text-xl sm:text-2xl font-black text-white mt-1"></h3>
+            <p id="modalSubtitle" class="text-xs sm:text-sm text-slate-400"></p>
+          </div>
+        </div>
+
+        <button id="closeTechModalBtn" type="button" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition" aria-label="Fechar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Corpo do Modal -->
+      <div class="p-6 space-y-5 max-h-[72vh] overflow-y-auto">
+        <!-- O que é e como funciona -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-mono uppercase tracking-wider text-sky-400 font-bold">1. O que é &amp; Como Funciona na Prática</h4>
+          <p id="modalOverview" class="text-sm text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <!-- Arquitetura e Pontos-chave -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-mono uppercase tracking-wider text-indigo-400 font-bold">2. Arquitetura, Componentes &amp; Conceitos-Chave</h4>
+          <ul id="modalKeyPoints" class="space-y-2 text-sm text-slate-300"></ul>
+        </div>
+
+        <!-- Exemplo Prático / Sintaxe / Caso Real -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold">3. Exemplo Prático / Sintaxe / Uso no TCE-GO</h4>
+          <pre id="modalExample" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-xs font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap leading-relaxed"></pre>
+        </div>
+
+        <!-- Alerta Pegadinha FCC -->
+        <div class="rounded-2xl bg-rose-950/40 border border-rose-500/40 p-4 space-y-1.5">
+          <div class="flex items-center gap-2 text-rose-300 font-extrabold text-xs uppercase tracking-wider">
+            <span>⚠️</span>
+            <span>Radar Banca FCC — Como não cair na pegadinha</span>
+          </div>
+          <p id="modalFccTrap" class="text-sm text-rose-100/90 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Rodapé do Modal com Botão "Marcar como Estudado" -->
+      <div class="px-6 py-4 bg-slate-950/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <span class="text-xs text-slate-400">Marque este item para acompanhar seu progresso no edital:</span>
+        <button id="toggleStudiedBtn" type="button" class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2">
+          <!-- Atualizado via JS -->
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE EXCLUSÕES DO EDITAL ("O QUE NÃO CAI NO TCE-GO 2026") -->
+  <div id="exclusionsModalBackdrop" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="animate-modal relative w-full max-w-2xl rounded-3xl bg-slate-900 border border-rose-500/40 shadow-2xl overflow-hidden my-8">
+      <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-rose-400 font-bold">Filtro Estratégico de Estudo</span>
+          <h3 class="text-xl font-black text-white mt-0.5">🚫 O que FICOU DE FORA do Edital TCE-GO 2026</h3>
+        </div>
+        <button id="closeExclusionsBtn" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+          ✕
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-sm text-slate-300 max-h-[70vh] overflow-y-auto">
+        <p class="text-slate-300">
+          Ao resolver provas antigas da FCC (como TRT-4, TRT-17, TRT-19 e TRT-22), <strong>pule questões</strong> sobre as tecnologias abaixo — elas foram removidas ou não constam no Cargo B02 do TCE-GO 2026:
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800">
+            <div class="font-bold text-rose-300 text-xs uppercase">Java Corporativo Pesado</div>
+            <p class="text-xs text-slate-400 mt-1"><strong>Spring Boot, Spring Cloud (Zuul/Eureka), JPA/Hibernate, JSF/JSP, WildFly e Mockito</strong> estão fora. Cai apenas <em>Java Básico (POO e tipos)</em>.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800">
+            <div class="font-bold text-rose-300 text-xs uppercase">Front-end &amp; Outras Linguagens</div>
+            <p class="text-xs text-slate-400 mt-1"><strong>Angular, jQuery, Bootstrap, ASP clássico, C e C#</strong> não caem. O foco é <em>HTML5, CSS3, TypeScript, React, Node.js e Python</em>.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800">
+            <div class="font-bold text-rose-300 text-xs uppercase">Bancos &amp; Armazenamento Físico</div>
+            <p class="text-xs text-slate-400 mt-1"><strong>SQL Server, H2, RAID (0/1/5/10), SAN / Fibre Channel e Data Warehouse Star/Snowflake</strong> não constam. Foque em <em>PostgreSQL, Oracle, MongoDB, Redis e Vetoriais</em>.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800">
+            <div class="font-bold text-rose-300 text-xs uppercase">Gestão &amp; Redes Legadas</div>
+            <p class="text-xs text-slate-400 mt-1"><strong>PMBOK 6ª ed.</strong> (cai a <strong>8ª ed.</strong>), <strong>ISO 22301, CIS Controls, SNMP, OSPF/BGP, VoIP/SIP e cabeamento físico</strong> estão fora.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT PRINCIPAL: DADOS DO EDITAL, SIMULADOR DA PIPELINE E INTERATIVIDADE -->
+  <script>
+    /**
+     * 1. DADOS DAS 8 ETAPAS DO LOOP INFINITO DEVOPS (PIPELINE)
+     * Estruturado exatamente na sequência lógica: PLAN -> CODE -> BUILD -> TEST -> RELEASE -> DEPLOY -> OPERATE -> MONITOR
+     */
+    const PIPELINE_STAGES = {
+      plan: {
+        id: 'plan',
+        name: 'PLAN (Planejamento & Governança)',
+        loop: 'Transição OPS → DEV',
+        color: '#14b8a6',
+        badgeClass: 'bg-teal-500/20 text-teal-300 border-teal-500/40',
+        packetPos: { x: 608, y: 338 },
+        summary: 'Define requisitos, prioriza entregas em ciclos curtos e alinha a engenharia de software à estratégia institucional (PDTI e PMBOK 8ª ed.).',
+        input: 'Demandas de negócio, feedback de monitoramento e objetivos do PDTI.',
+        output: 'Backlog priorizado, critérios de aceite e especificações (BPMN / UML / Intenção).',
+        tools: [
+          { id: 'agil-governanca', label: 'Scrum / Kanban / XP' },
+          { id: 'agil-governanca', label: 'PMBOK 8ª Edição & PDTI' }
+        ],
+        fccTip: 'A FCC cobra a diferença entre abordagens preditivas (Cascata) e adaptativas (Scrum/XP/Kanban), além da mudança do PMBOK 8ª edição (foco em entrega de valor e domínios, sem os antigos 5 grupos de processos).'
+      },
+      code: {
+        id: 'code',
+        name: 'CODE (Codificação & Versionamento)',
+        loop: 'Lado DEV (Topo)',
+        color: '#3b82f6',
+        badgeClass: 'bg-blue-500/20 text-blue-300 border-blue-500/40',
+        packetPos: { x: 405, y: 238 },
+        summary: 'Desenvolvimento em Python, TypeScript/React, Node.js ou Java básico com apoio de Agentes CLI (Claude Code / Antigravity) e versionamento distribuído no Git.',
+        input: 'Histórias de usuário, regras de negócio e prompts/intenções estruturadas.',
+        output: 'Commits versionados, Pull/Merge Requests e disparo de Webhooks para a esteira.',
+        tools: [
+          { id: 'git', label: 'Git (Git Flow vs Trunk-Based)' },
+          { id: 'github-gitlab', label: 'GitHub / GitLab (PR / MR)' },
+          { id: 'agentes-cli', label: 'Claude Code & Antigravity CLI' }
+        ],
+        fccTip: 'Distinção clássica: Git é o DVCS local; GitHub/GitLab são plataformas remotas. No Trunk-Based Development (padrão para CI/CD rápido), integram-se pequenas mudanças diárias na main usando Feature Flags.'
+      },
+      build: {
+        id: 'build',
+        name: 'BUILD (Compilação, Dependências & SAST)',
+        loop: 'Lado DEV (Esquerda)',
+        color: '#eab308',
+        badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        packetPos: { x: 272, y: 325 },
+        summary: 'O servidor de automação baixa o código, trava dependências via Lockfile, compila/transpila e roda análise estática de código (SAST) e de bibliotecas (SCA).',
+        input: 'Código-fonte recém-enviado (push) e arquivos manifestos (package.json, pom.xml).',
+        output: 'Binário compilado / bundle otimizado aprovado nos portões estáticos.',
+        tools: [
+          { id: 'dependencias', label: 'Lockfile & SemVer' },
+          { id: 'devsecops', label: 'SAST & SCA (Supply Chain)' }
+        ],
+        fccTip: 'SAST analisa o código parado (caixa-branca) sem executar; SCA audita bibliotecas de terceiros buscando CVEs conhecidas; Lockfiles garantem builds determinísticos.'
+      },
+      test: {
+        id: 'test',
+        name: 'TEST (Testes Automatizados & DAST)',
+        loop: 'Lado DEV (Base)',
+        color: '#8b5cf6',
+        badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
+        packetPos: { x: 398, y: 428 },
+        summary: 'Execução automática de testes unitários (padrão Triple A), integração, regressão e análise dinâmica de segurança (DAST) seguindo o princípio Fail Fast.',
+        input: 'Build compilado e ambiente de testes isolado.',
+        output: 'Relatório de cobertura e aprovação nos Quality Gates.',
+        tools: [
+          { id: 'testes', label: 'Unitário, Integração & E2E' },
+          { id: 'devsecops', label: 'DAST (Caixa-Preta) & OWASP' }
+        ],
+        fccTip: 'Pegadinha FCC: na Integração Contínua (CI), os testes DEVEM ser automatizados (nunca manuais). DAST testa a aplicação em execução via HTTP (caixa-preta), independente da linguagem.'
+      },
+      release: {
+        id: 'release',
+        name: 'RELEASE (Empacotamento & Entrega)',
+        loop: 'Transição DEV → OPS',
+        color: '#ec4899',
+        badgeClass: 'bg-pink-500/20 text-pink-300 border-pink-500/40',
+        packetPos: { x: 590, y: 330 },
+        summary: 'Geração de artefato imutável (imagem Docker assinada), publicação em Container Registry e preparação em Staging (Entrega Contínua vs. Implantação Contínua).',
+        input: 'Código validado em todos os testes e quality gates.',
+        output: 'Imagem OCI/Docker imutável versionada pronta para produção.',
+        tools: [
+          { id: 'docker', label: 'Docker Image & Container Registry' },
+          { id: 'argocd-gitops', label: 'ArgoCD & GitOps (Manifestos YAML)' }
+        ],
+        fccTip: 'Regra de ouro: "Build Once, Deploy Anywhere". Na Entrega Contínua (Delivery), a ida final para produção exige aprovação manual; na Implantação Contínua (Deployment), é 100% automática.'
+      },
+      deploy: {
+        id: 'deploy',
+        name: 'DEPLOY (Implantação Automatizada)',
+        loop: 'Lado OPS (Topo)',
+        color: '#f97316',
+        badgeClass: 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+        packetPos: { x: 782, y: 238 },
+        summary: 'Orquestradores de CI/CD (Jenkins, GitHub Actions, GitLab CI) ou agentes GitOps (ArgoCD) promovem o contêiner para produção usando Blue-Green ou Canary.',
+        input: 'Artefato imutável do Registry + manifestos declarativos YAML.',
+        output: 'Nova versão ativa em produção com zero downtime e rollback rápido.',
+        tools: [
+          { id: 'jenkins', label: 'Jenkins (Jenkinsfile & Agents)' },
+          { id: 'actions-gitlabci', label: 'GitHub Actions & GitLab CI/CD' },
+          { id: 'argocd-gitops', label: 'ArgoCD & GitOps (Pull-Based)' }
+        ],
+        fccTip: 'Jenkins NÃO é agente de IA: é um servidor de automação determinístico baseado em Jenkinsfile (Groovy) com arquitetura Controller + Agents.'
+      },
+      operate: {
+        id: 'operate',
+        name: 'OPERATE (Orquestração, IaC & Nuvem)',
+        loop: 'Lado OPS (Direita)',
+        color: '#ef4444',
+        badgeClass: 'bg-red-500/20 text-red-300 border-red-500/40',
+        packetPos: { x: 908, y: 325 },
+        summary: 'O Kubernetes gerencia escala automática, rede e auto-recuperação (self-healing) dos Pods, sustentado por Terraform/Ansible (IaC idempotente) sobre nuvem e Linux.',
+        input: 'Manifestos declarativos de estado desejado e recursos de nuvem (IaaS/PaaS).',
+        output: 'Ambiente resiliente, altamente disponível e livre de configuration drift.',
+        tools: [
+          { id: 'kubernetes', label: 'Kubernetes (Control Plane & Nodes)' },
+          { id: 'terraform-iac', label: 'Terraform & Ansible (IaC)' },
+          { id: 'nuvem-serverless', label: 'Computação em Nuvem & Serverless' }
+        ],
+        fccTip: 'Idempotência na IaC: aplicar o código 1 ou 10 vezes gera exatamente o mesmo estado final. No Kubernetes, o Control Plane (etcd, apiserver, scheduler) gerencia os Worker Nodes (kubelet, kube-proxy).'
+      },
+      monitor: {
+        id: 'monitor',
+        name: 'MONITOR (Observabilidade, Métricas, Infra & Logs)',
+        loop: 'Lado OPS (Base)',
+        color: '#06b6d4',
+        badgeClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+        packetPos: { x: 782, y: 428 },
+        summary: 'Monitoramento contínuo de servidores/rede (Zabbix), coleta e dashboards de métricas (Prometheus + Grafana), centralização e pesquisa de logs (Stack EFK: Fluentd → Elasticsearch → Kibana) e telemetria padronizada (OpenTelemetry).',
+        input: 'Métricas (CPU/latência), eventos de log JSON, SNMP/agentes e traces distribuídos.',
+        output: 'Dashboards em tempo real, alertas proativos, causa raiz e insumos para o ciclo PLAN.',
+        tools: [
+          { id: 'prometheus', label: 'Prometheus (25% FCC • Métricas Pull/Time-Series)' },
+          { id: 'grafana', label: 'Grafana (20% FCC • Dashboards & Visualização)' },
+          { id: 'zabbix', label: 'Zabbix (20% FCC • Monitoramento de Infraestrutura)' },
+          { id: 'elasticsearch', label: 'Elasticsearch (15% FCC • Indexação de Logs ELK/EFK)' },
+          { id: 'kibana', label: 'Kibana (12% FCC • Pesquisa & Análise Visual de Logs)' },
+          { id: 'fluentd', label: 'Fluentd (8% FCC • Coletor/Encaminhador de Logs EFK)' },
+          { id: 'observabilidade', label: 'OpenTelemetry (OTel • 3 Pilares da Telemetria)' }
+        ],
+        fccTip: 'Pegadinha nº 1 da FCC: inverter papéis! Grafana NÃO coleta métricas sozinho (apenas visualiza dados do Prometheus/Zabbix). Kibana NÃO armazena logs (apenas pesquisa/filtra o que está no Elasticsearch). Fluentd só coleta e encaminha!'
+      }
+    };
+
+    const STAGE_ORDER = ['plan', 'code', 'build', 'test', 'release', 'deploy', 'operate', 'monitor'];
+
+    /**
+     * 2. CATÁLOGO COMPLETO DAS 42 PLATAFORMAS, PROTOCOLOS, BANCOS, MODELOS E NORMAS DO EDITAL TCE-GO 2026
+     */
+    const TECH_CATALOG = [
+      // --- BLOCO 1: DEVOPS, ENTREGA & NUVEM ---
+      {
+        id: 'git',
+        category: 'devops',
+        categoryLabel: 'DevOps & Versionamento',
+        accent: 'sky',
+        icon: '🌿',
+        title: 'Git (DVCS & Estratégias de Branching)',
+        subtitle: 'Controle de Versão Distribuído, Git Flow vs. Trunk-Based Development',
+        priority: 'Altíssima Incidência',
+        overview: 'Sistema de controle de versão distribuído (DVCS) onde cada desenvolvedor possui uma cópia completa do histórico do repositório localmente, sendo a base de qualquer esteira CI/CD e GitOps.',
+        keyPoints: [
+          '<strong>Fluxo de Áreas:</strong> Working Directory → <code>git add</code> → Staging Area (Index) → <code>git commit</code> → Local Repository → <code>git push</code> → Remote Repository.',
+          '<strong>Git Flow:</strong> Usa duas branches permanentes (<code>main</code> e <code>develop</code>) e três temporárias (<code>feature/*</code>, <code>release/*</code>, <code>hotfix/*</code>). Útil para ciclos de release planejados, mas gera branches longas e maior risco de conflitos (<em>merge hell</em>).',
+          '<strong>Trunk-Based Development (TBD):</strong> Integração diária direta na branch principal única (<code>main</code>) ou branches curtíssimas, ocultando recursos inacabados com <strong>Feature Flags</strong>. É o padrão recomendado para CI/CD de alta frequência.'
+        ],
+        example: `# Ciclo essencial no Git\ngit checkout -b feat/auditoria-contratos\ngit add .\ngit commit -m "feat: valida limites da Lei 14.133"\ngit push -u origin feat/auditoria-contratos`,
+        fccTrap: 'Git (DVCS) NÃO depende de servidor central para commitar ou consultar histórico localmente; GitHub e GitLab são plataformas de hospedagem/colaboração que rodam sobre o Git.'
+      },
+      {
+        id: 'github-gitlab',
+        category: 'devops',
+        categoryLabel: 'DevOps & Colaboração',
+        accent: 'sky',
+        icon: '🦊',
+        title: 'GitHub & GitLab (PR / MR & Revisão)',
+        subtitle: 'Pull Requests, Merge Requests, Branch Protection, Webhooks e Code Review',
+        priority: 'Alta Incidência',
+        overview: 'Plataformas remotas de colaboração e engenharia de software construídas sobre o Git, integrando revisão de código por pares, issues, registries de pacotes/imagens e gatilhos de automação.',
+        keyPoints: [
+          '<strong>Pull Request (GitHub) / Merge Request (GitLab):</strong> Proposta formal de integração de código que aciona revisões técnicas (<em>Peer Review</em>) e verificações automáticas da esteira CI antes do merge.',
+          '<strong>Regras de Proteção (Branch Protection):</strong> Impedem pushes diretos na <code>main</code>, exigem aprovação mínima de revisores e obrigam que todos os testes e scanners de segurança (SAST/SCA) passem.',
+          '<strong>GitLab On-Premises no Setor Público:</strong> Muito adotado por tribunais e órgãos públicos que precisam hospedar código-fonte e pipelines em infraestrutura própria por requisitos de sigilo e conformidade.'
+        ],
+        example: `Fluxo de Qualidade em PR/MR:\n1. Dev abre PR/MR -> 2. Webhook dispara CI (Build + Testes + SAST)\n3. Revisão por pares (Code Review) -> 4. Merge aprovado na main`,
+        fccTrap: 'Na nomenclatura oficial, GitHub usa o termo "Pull Request (PR)" e GitLab usa "Merge Request (MR)" para o mesmo processo de revisão e integração de branches.'
+      },
+      {
+        id: 'jenkins',
+        category: 'devops',
+        categoryLabel: 'DevOps & Automação',
+        accent: 'sky',
+        icon: '⚙️',
+        title: 'Jenkins (Automação CI/CD)',
+        subtitle: 'Jenkinsfile (Declarative/Groovy), Controller/Agents e Webhooks',
+        priority: 'Altíssima Incidência',
+        overview: 'Servidor de automação open-source (escrito em Java) que orquestra pipelines de Integração Contínua (CI) e Entrega/Implantação Contínua (CD) por meio de scripts determinísticos versionados.',
+        keyPoints: [
+          '<strong>Pipeline como Código (Jenkinsfile):</strong> Todo o fluxo (stages e steps) fica versionado dentro do repositório Git junto com o código, usando sintaxe <strong>Declarativa</strong> ou <strong>Scripted (Groovy)</strong>.',
+          '<strong>Arquitetura Distribuída:</strong> O <strong>Jenkins Controller</strong> (antigo Master) gerencia a interface web, agenda jobs e coordena o pipeline; os <strong>Agents/Nodes</strong> (antigos Slaves) são máquinas ou contêineres Docker que executam os builds.',
+          '<strong>CI vs. Delivery vs. Deployment:</strong> CI = merge frequente + build + testes automatizados. Continuous Delivery = pronto para produção, mas exige <strong>aprovação manual</strong> no botão final. Continuous Deployment = 100% automatizado até produção.'
+        ],
+        example: `pipeline {\n  agent any\n  stages {\n    stage('Build & Test') {\n      steps { sh 'pytest --cov=app' }\n    }\n    stage('Build Imagem') {\n      steps { sh 'docker build -t portal-tce:1.0 .' }\n    }\n  }\n}`,
+        fccTrap: '1) Jenkins NÃO é um agente de IA (é automação determinística). 2) A única intervenção humana permitida no ciclo CI/CD é a aprovação final na Entrega Contínua (Continuous Delivery).'
+      },
+      {
+        id: 'actions-gitlabci',
+        category: 'devops',
+        categoryLabel: 'DevOps & Esteiras Nativas',
+        accent: 'sky',
+        icon: '🚀',
+        title: 'GitHub Actions & GitLab CI/CD',
+        subtitle: 'Workflows YAML, Runners, Stages e Quality Gates na Esteira',
+        priority: 'Altíssima Incidência',
+        overview: 'Motores nativos de CI/CD integrados às plataformas de versionamento Git, permitindo definir esteiras declarativas em arquivos YAML dentro do próprio repositório.',
+        keyPoints: [
+          '<strong>GitHub Actions:</strong> Definido em arquivos YAML dentro de <code>.github/workflows/</code>. Estrutura-se em <strong>Events</strong> (gatilhos como <code>push</code> ou <code>pull_request</code>), <strong>Workflows</strong>, <strong>Jobs</strong> (rodam em paralelo por padrão), <strong>Steps</strong>, <strong>Actions</strong> reutilizáveis e <strong>Runners</strong>.',
+          '<strong>GitLab CI/CD:</strong> Configurado pelo arquivo <code>.gitlab-ci.yml</code> na raiz do projeto, organizado em <strong>stages</strong> sequenciais (build, test, deploy), <strong>jobs</strong> e executado por <strong>GitLab Runners</strong>.',
+          '<strong>Estratégias de Deploy sem Downtime:</strong> <strong>Blue-Green</strong> (dois ambientes idênticos, vira o tráfego de uma vez com rollback instantâneo) e <strong>Canary</strong> (libera gradualmente para 5% → 25% → 100% dos usuários).'
+        ],
+        example: `# .github/workflows/ci-tce.yml\non: [push, pull_request]\njobs:\n  testes:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm ci && npm test`,
+        fccTrap: 'No GitHub Actions, os jobs dentro de um mesmo workflow rodam em PARALELO por padrão (a menos que você use a diretiva "needs:" para encadeá-los).'
+      },
+      {
+        id: 'argocd-gitops',
+        category: 'devops',
+        categoryLabel: 'DevOps & Entrega Declarativa',
+        accent: 'sky',
+        icon: '🐙',
+        title: 'ArgoCD & GitOps',
+        subtitle: 'Git como Fonte Única da Verdade, Pull-Based CD e Reconciliação',
+        priority: 'Alta Incidência',
+        overview: 'O GitOps aplica as práticas do Git (versionamento, Pull Requests e auditoria) à entrega contínua de infraestrutura e aplicações. O ArgoCD é o controlador declarativo de CD mais usado para Kubernetes.',
+        keyPoints: [
+          '<strong>4 Princípios do GitOps:</strong> 1) Sistema inteiro descrito declarativamente (YAML/Helm); 2) Estado desejado versionado no Git (<em>Single Source of Truth</em>); 3) Mudanças aprovadas aplicadas automaticamente; 4) Agentes de software garantem a convergência contínua.',
+          '<strong>Pull-Based (ArgoCD) vs. Push-Based:</strong> Em vez de o Jenkins/Actions empurrar alterações para o cluster usando credenciais externas (Push), o <strong>ArgoCD</strong> roda <em>dentro</em> do Kubernetes puxando o estado do Git (Pull) e corrigindo automaticamente qualquer desvio (<em>Configuration Drift</em>).'
+        ],
+        example: `Fluxo GitOps:\n[CI: GitHub Actions] -> gera Imagem Docker -> atualiza tag no repo-manifests (Git)\n                                                        |\n[CD: ArgoCD no K8s] <--- detecta diff (OutOfSync) <-----+\n       └─> aplica manifesto e restaura estado Synced`,
+        fccTrap: 'O ArgoCD atua na entrega contínua (CD) para Kubernetes usando abordagem PULL-BASED (puxa o estado do Git), reduzindo a exposição de credenciais administrativas do cluster ao servidor de CI.'
+      },
+      {
+        id: 'terraform-iac',
+        category: 'devops',
+        categoryLabel: 'Infraestrutura como Código',
+        accent: 'sky',
+        icon: '🏗️',
+        title: 'Terraform & Ansible (IaC)',
+        subtitle: 'Declarativa vs. Imperativa, Idempotência, State e Configuration Drift',
+        priority: 'Altíssima Incidência',
+        overview: 'Infraestrutura como Código (IaC) substitui configurações manuais (Click-Ops) por arquivos versionados no Git que provisionam e configuram servidores, redes e bancos de forma reproduzível e auditável.',
+        keyPoints: [
+          '<strong>Terraform (Provisionamento Declarativo):</strong> Usa linguagem declarativa (HCL) para descrever o <em>estado final desejado</em> da infraestrutura em nuvem/on-premises, mantendo um arquivo de estado (<code>terraform.tfstate</code>) para calcular o plano de execução (<code>terraform plan</code> / <code>apply</code>).',
+          '<strong>Ansible (Gerenciamento de Configuração):</strong> Ferramenta baseada em YAML (Playbooks), geralmente <strong>agentless</strong> (conecta via SSH no Linux ou WinRM no Windows), ideal para instalar pacotes e configurar sistemas operacionais.',
+          '<strong>Idempotência & Infraestrutura Imutável:</strong> <strong>Idempotência</strong> garante que aplicar o código 1 ou 10 vezes produz exatamente o mesmo estado final sem duplicar recursos. <strong>Infraestrutura Imutável</strong> destrói instâncias antigas e cria novas a partir de imagens atualizadas em vez de aplicar patches manuais em produção.'
+        ],
+        example: `# Terraform (HCL Declarativo e Idempotente)\nresource "aws_s3_bucket" "evidencias_tce" {\n  bucket = "tce-go-auditoria-2026"\n  versioning { enabled = true }\n}`,
+        fccTrap: 'Idempotência é a palavra-chave favorita da FCC em IaC: executar o mesmo playbook Ansible ou código Terraform repetidas vezes mantém o sistema no estado desejado sem efeitos colaterais duplicados.'
+      },
+      {
+        id: 'nuvem-serverless',
+        category: 'devops',
+        categoryLabel: 'Computação em Nuvem',
+        accent: 'sky',
+        icon: '☁️',
+        title: 'Computação em Nuvem & Serverless (FaaS)',
+        subtitle: 'IaaS, PaaS, SaaS, Matriz de Responsabilidade, Nuvem Híbrida e FaaS',
+        priority: 'Alta Incidência',
+        overview: 'Modelo de fornecimento sob demanda de recursos computacionais via rede, cobrado conforme o uso e classificado por modelos de serviço e de implantação (NIST SP 800-145).',
+        keyPoints: [
+          '<strong>IaaS vs. PaaS vs. SaaS:</strong> <strong>IaaS</strong> entrega VMs, redes e storage — o cliente gerencia SO, runtime e aplicação. <strong>PaaS</strong> entrega plataforma gerenciada para deploy de código — o provedor gerencia hardware e SO. <strong>SaaS</strong> entrega software pronto ao usuário final.',
+          '<strong>Modelos de Implantação:</strong> Nuvem <strong>Pública</strong> (infraestrutura compartilhada multi-tenant), <strong>Privada</strong> (exclusiva de uma organização), <strong>Comunitária</strong> e <strong>Híbrida</strong> (integra nuvem privada/on-premises com nuvem pública para dados sensíveis ou cloud bursting).',
+          '<strong>Serverless (FaaS — Function as a Service):</strong> Execução orientada a eventos sem gerenciar servidores, com escala automática (inclusive para zero) e cobrança apenas pelo tempo exato de execução (ex.: AWS Lambda, Azure Functions).'
+        ],
+        example: `Responsabilidade pelo Sistema Operacional (SO):\n• On-Premises -> Cliente\n• IaaS        -> Cliente (aplica patches no SO da VM)\n• PaaS / SaaS -> Provedor de Nuvem`,
+        fccTrap: 'Em IaaS, a responsabilidade por atualizar e corrigir vulnerabilidades do Sistema Operacional convidado continua sendo do CLIENTE (e não do provedor de nuvem).'
+      },
+      {
+        id: 'linux-powershell',
+        category: 'devops',
+        categoryLabel: 'Sistemas Operacionais & Shell',
+        accent: 'sky',
+        icon: '🐧',
+        title: 'Linux, Shell & Windows PowerShell',
+        subtitle: 'Permissões chmod/chown, Processos, Diretórios (/etc, /var) e Cmdlets',
+        priority: 'Alta Incidência',
+        overview: 'Administração via linha de comando de ambientes servidores Linux e Windows, essencial para automação de scripts DevOps, diagnóstico de incidentes e auditoria de sistemas.',
+        keyPoints: [
+          '<strong>Hierarquia Linux (FHS):</strong> <code>/etc</code> (arquivos de configuração), <code>/var</code> (logs em <code>/var/log</code> e dados variáveis), <code>/proc</code> (sistema de arquivos virtual em memória com info de processos/kernel), <code>/home</code> (diretórios pessoais) e <code>/tmp</code>.',
+          '<strong>Permissões & Processos Linux:</strong> <code>chmod</code> altera permissões (r=4, w=2, x=1; ex.: <code>750</code> = rwxr-x---), <code>chown</code> altera dono/grupo, <code>ps aux</code> / <code>top</code> listam processos, <code>kill -9</code> encerra forçadamente e <code>grep</code> filtra texto.',
+          '<strong>Windows PowerShell:</strong> Diferente do Linux (que trafega texto puro no pipe <code>|</code>), o PowerShell trafega <strong>objetos .NET</strong> usando cmdlets no padrão <em>Verbo-Substantivo</em> (<code>Get-Process</code>, <code>Get-Service</code>, <code>Where-Object</code>).'
+        ],
+        example: `# Linux: dar leitura/escrita/execução ao dono, leitura/execução ao grupo e nada a outros\nchmod 750 deploy.sh\ngrep -i "ERROR" /var/log/syslog | tail -n 20`,
+        fccTrap: 'No PowerShell, o pipeline (|) passa OBJETOS estruturados (.NET) de um comando para o outro, enquanto no Bash/Linux o pipeline trafega fluxos de texto (strings).'
+      },
+      {
+        id: 'docker',
+        category: 'devops',
+        categoryLabel: 'DevOps & Contêineres',
+        accent: 'sky',
+        icon: '🐳',
+        title: 'Docker & Conteinerização',
+        subtitle: 'Imagens Imutáveis, Dockerfile, Layers, Volumes e Registries',
+        priority: 'Altíssima Incidência',
+        overview: 'Plataforma de conteinerização que empacota a aplicação junto com suas bibliotecas e dependências em uma unidade padronizada e isolada, compartilhando o kernel do sistema operacional hospedeiro.',
+        keyPoints: [
+          '<strong>Contêiner vs. Máquina Virtual (VM):</strong> Contêineres virtualizam no nível de <strong>sistema operacional</strong> (compartilham o kernel do host via namespaces e cgroups), iniciando em milissegundos; VMs virtualizam hardware completo com hypervisor e SO convidado.',
+          '<strong>Imagem vs. Contêiner:</strong> A <strong>Imagem</strong> é um molde imutável construído em camadas (layers) a partir de um <code>Dockerfile</code>; o <strong>Contêiner</strong> é uma instância em execução dessa imagem com uma camada gravável efêmera no topo.',
+          '<strong>Persistência e Distribuição:</strong> Dados persistentes exigem <strong>Volumes</strong> ou Bind Mounts. Imagens versionadas são armazenadas em <strong>Container Registries</strong> (Docker Hub, Harbor, ECR).'
+        ],
+        example: `FROM python:3.12-alpine\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nUSER appuser\nEXPOSE 8000\nCMD ["uvicorn", "main:app", "--host", "0.0.0.0"]`,
+        fccTrap: 'Camadas de contêiner são efêmeras: se o contêiner for removido, dados gravados fora de um Volume são perdidos. Além disso, contêineres Linux não rodam nativamente sem camada de virtualização em kernel Windows distinto.'
+      },
+      {
+        id: 'kubernetes',
+        category: 'devops',
+        categoryLabel: 'DevOps & Orquestração',
+        accent: 'sky',
+        icon: '☸️',
+        title: 'Kubernetes (K8s)',
+        subtitle: 'Control Plane, Worker Nodes, Pods, Deployments e Services',
+        priority: 'Altíssima Incidência',
+        overview: 'Sistema open-source de orquestração de contêineres que automatiza implantação, escalonamento horizontal (HPA), balanceamento de carga e auto-recuperação (self-healing) de aplicações distribuídas.',
+        keyPoints: [
+          '<strong>Control Plane (Cérebro):</strong> <code>kube-apiserver</code> (porta de entrada REST), <code>etcd</code> (banco chave-valor que guarda todo o estado do cluster), <code>kube-scheduler</code> (aloca Pods nos nós) e <code>kube-controller-manager</code> (mantém o estado desejado).',
+          '<strong>Worker Nodes (Operários):</strong> <code>kubelet</code> (agente que garante os contêineres rodando), <code>kube-proxy</code> (regras de rede) e Container Runtime (containerd).',
+          '<strong>Objetos Essenciais:</strong> <strong>Pod</strong> (menor unidade implantável, 1 ou mais contêineres compartilhando IP/rede), <strong>Deployment</strong> (gerencia ReplicaSets e atualizações Rolling Update), <strong>Service</strong> (IP/DNS estável para Pods efêmeros), <strong>ConfigMap/Secret</strong> e <strong>Ingress</strong>.'
+        ],
+        example: `apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: api-fiscalizacao\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: api-fiscalizacao`,
+        fccTrap: 'A menor unidade gerenciável no Kubernetes NÃO é o contêiner isolado, mas sim o Pod! Além disso, o etcd é o único componente stateful que armazena o estado do cluster no Control Plane.'
+      },
+      {
+        id: 'dependencias',
+        category: 'devops',
+        categoryLabel: 'Engenharia de Entrega',
+        accent: 'sky',
+        icon: '📦',
+        title: 'Gerenciamento de Dependências & Artefatos',
+        subtitle: 'Manifesto vs. Lockfile, SemVer (MAJOR.MINOR.PATCH) e SBOM',
+        priority: 'Média-Alta Incidência',
+        overview: 'Controla bibliotecas diretas e transitivas de um projeto de software para evitar conflitos (Dependency Hell), garantir builds reproduzíveis e mitigar riscos na cadeia de suprimentos (Supply Chain).',
+        keyPoints: [
+          '<strong>Manifesto vs. Lockfile:</strong> O Manifesto (<code>package.json</code>, <code>pom.xml</code>, <code>requirements.txt</code>) declara dependências com faixas de versão. O <strong>Lockfile</strong> (<code>package-lock.json</code>, <code>poetry.lock</code>) trava a versão exata e o hash SHA de toda a árvore transitiva.',
+          '<strong>Versionamento Semântico (SemVer — X.Y.Z):</strong> <strong>MAJOR (X)</strong> = quebra compatibilidade (breaking change); <strong>MINOR (Y)</strong> = nova funcionalidade compatível; <strong>PATCH (Z)</strong> = apenas correção de bug.',
+          '<strong>Segurança Supply Chain:</strong> Uso de <strong>SBOM</strong> (Software Bill of Materials) para inventariar componentes e prevenção contra ataques de <em>Typosquatting</em> e <em>Dependency Confusion</em>.'
+        ],
+        example: `// SemVer no package.json:\n// "^2.4.1" -> aceita MINOR e PATCH (>=2.4.1 e <3.0.0)\n// "~2.4.1" -> aceita apenas PATCH (>=2.4.1 e <2.5.0)`,
+        fccTrap: 'Se um pacote altera uma assinatura de método quebrando compatibilidade com clientes antigos, o SemVer exige incrementar o número MAJOR (e zerar MINOR e PATCH).'
+      },
+
+      // --- BLOCO 1B: MONITORAMENTO, OBSERVABILIDADE & LOGS (ALTA INCIDÊNCIA FCC) ---
+      {
+        id: 'prometheus',
+        category: 'monitor',
+        categoryLabel: 'Monitoramento & Métricas',
+        accent: 'cyan',
+        icon: '🔥',
+        title: 'Prometheus',
+        subtitle: 'Relevância 25% • Modelo Pull (Scraping), Time-Series DB e PromQL',
+        priority: 'Muito Alta (25% FCC)',
+        overview: 'Campeão em questões de DevOps e Kubernetes na FCC. Sistema open-source (graduado pela CNCF) focado em coletar e armazenar métricas numéricas em um banco de séries temporais (Time-Series Database).',
+        keyPoints: [
+          '<strong>Modelo Pull (Scraping):</strong> Diferente de ferramentas tradicionais que esperam o servidor empurrar dados, o Prometheus busca ativamente (<em>scrape</em>) métricas via HTTP em intervalos regulares nos endpoints <code>/metrics</code> (expostos por apps ou <em>Exporters</em>). Para jobs efêmeros de curta duração, usa o <em>Pushgateway</em>.',
+          '<strong>Banco de Séries Temporais (TSDB):</strong> Armazena pares de carimbo de tempo + valor numérico identificados por nome da métrica e rótulos (<em>labels</em>) chave-valor.',
+          '<strong>PromQL & Alertmanager:</strong> Usa a linguagem de consulta <strong>PromQL</strong> para agregações/taxas (ex.: latência p99, taxa de erro HTTP 5xx) e envia alertas via <strong>Alertmanager</strong>. Quase sempre forma dupla com o <strong>Grafana</strong>.'
+        ],
+        example: `# Consulta PromQL: taxa de requisições HTTP 500 nos últimos 5 minutos\nsum(rate(http_requests_total{status="500", service="portal-tce"}[5m]))\n\n# Fluxo clássico:\n[App /metrics] <---(HTTP Pull / Scrape)--- [Prometheus TSDB] ---> [Grafana Dashboards]`,
+        fccTrap: 'Guarde os 3 termos que a FCC cola no Prometheus: 1) Modelo PULL (scraping HTTP); 2) Banco de Séries Temporais (Time-Series); 3) Focado em MÉTRICAS (não é ferramenta de busca de texto em logs como Elasticsearch!).'
+      },
+      {
+        id: 'grafana',
+        category: 'monitor',
+        categoryLabel: 'Visualização & Dashboards',
+        accent: 'cyan',
+        icon: '📊',
+        title: 'Grafana',
+        subtitle: 'Relevância 20% • Painéis Analíticos Multi-Fonte (Prometheus, Zabbix, SQL)',
+        priority: 'Muito Alta (20% FCC)',
+        overview: 'Plataforma open-source líder para visualização interativa, construção de dashboards executivos/operacionais e consolidação de alertas a partir de múltiplas fontes de dados (Data Sources).',
+        keyPoints: [
+          '<strong>Papel Exclusivo de Visualização:</strong> O Grafana <strong>NÃO coleta nem armazena métricas sozinho</strong>; ele se conecta a fontes externas (<strong>Prometheus, Zabbix, Elasticsearch, PostgreSQL, InfluxDB</strong>) para consultar e plotar gráficos em tempo real.',
+          '<strong>Visão Unificada (Single Pane of Glass):</strong> Permite combinar em um único painel gráficos de métricas de contêineres (Prometheus), disponibilidade de rede/servidores (Zabbix) e volume de erros de log (Elasticsearch/Loki).',
+          '<strong>Dupla Campeã de Prova:</strong> Nas questões da FCC, aparece quase sempre em par com o <strong>Prometheus</strong> (<em>"o Grafana visualiza as métricas coletadas pelo Prometheus"</em>) ou com o <strong>Zabbix</strong>.'
+        ],
+        example: `Arquitetura de Visualização:\n[Prometheus (métricas K8s)] ──┐\n[Zabbix (servidores/SNMP)]   ──┼──> [Grafana] ──> Dashboards & Alertas Unificados\n[PostgreSQL (dados negócio)] ──┘`,
+        fccTrap: 'Pegadinha mais famosa da FCC: afirmar que o Grafana coleta diretamente CPU/memória dos servidores via agente ou armazena séries temporais nativamente. FALSO — ele apenas VISUALIZA e cria dashboards sobre fontes externas!'
+      },
+      {
+        id: 'zabbix',
+        category: 'monitor',
+        categoryLabel: 'Monitoramento de Infraestrutura',
+        accent: 'cyan',
+        icon: '🖥️',
+        title: 'Zabbix',
+        subtitle: 'Relevância 20% • Servidores, Redes, SNMP, Agentes, CPU/Memória/Disco e Alertas',
+        priority: 'Alta (20% FCC)',
+        overview: 'Solução open-source clássica e completa para Monitoramento de Infraestrutura de TI — amplamente adotada em órgãos públicos para acompanhar disponibilidade e desempenho de servidores, switches, links, bancos e serviços.',
+        keyPoints: [
+          '<strong>Coleta Versátil (Com e Sem Agente):</strong> Utiliza <strong>Zabbix Agent</strong> (instalado em Linux/Windows para métricas detalhadas de CPU, RAM, disco e processos) e monitoramento <em>agentless</em> via <strong>SNMP</strong> (switches/roteadores), <strong>ICMP/Ping</strong>, <strong>IPMI</strong> (hardware/sensores físicos) e <strong>JMX</strong>.',
+          '<strong>Arquitetura Escalável:</strong> Composta por <strong>Zabbix Server</strong> (núcleo que avalia triggers e dispara alertas), <strong>Banco de Dados</strong> (ex.: PostgreSQL/Oracle), <strong>Frontend Web</strong> e <strong>Zabbix Proxy</strong> (coleta dados em filiais/redes isoladas e envia ao servidor central).',
+          '<strong>Triggers, Actions & SLA:</strong> Define gatilhos (<em>triggers</em>) sobre limites (ex.: disco > 90% ou host indisponível) para disparar notificações automáticas ou scripts de remediação.'
+        ],
+        example: `Cenário clássico de prova (Monitoramento de Infraestrutura):\n• Servidores Linux/Windows (CPU, RAM, Disco) -> Zabbix Agent\n• Switches, Roteadores e Firewalls           -> SNMP v3 -> Zabbix Server\n• Queda de link / indisponibilidade          -> Trigger -> Alerta NOC`,
+        fccTrap: 'Se o enunciado da FCC citar monitoramento tradicional de infraestrutura (CPU, memória, disco, disponibilidade de hosts/servidores, switches e protocolo SNMP), a resposta direta é ZABBIX.'
+      },
+      {
+        id: 'elasticsearch',
+        category: 'monitor',
+        categoryLabel: 'Stack ELK / EFK (Logs & Busca)',
+        accent: 'cyan',
+        icon: '🔍',
+        title: 'Elasticsearch',
+        subtitle: 'Relevância 15% • Motor Distribuído de Armazenamento e Indexação JSON',
+        priority: 'Média-Alta (15% FCC)',
+        overview: 'Motor distribuído de busca e análise de dados baseado em Apache Lucene, atuando como o coração de armazenamento e indexação ultrarrápida de grandes volumes de logs e documentos JSON nas stacks ELK e EFK.',
+        keyPoints: [
+          '<strong>Papel na Stack ELK / EFK:</strong> É o componente que <strong>armazena, indexa e pesquisa</strong> em milissegundos milhões de eventos de log recebidos do coletor (Logstash ou Fluentd), expondo uma <strong>API RESTful JSON</strong>.',
+          '<strong>Índice Invertido (Inverted Index):</strong> Estrutura interna que mapeia termos/palavras diretamente para os documentos onde aparecem, viabilizando busca textual completa (<em>Full-Text Search</em>) em tempo quase real.',
+          '<strong>Escalabilidade Horizontal:</strong> Organiza dados em <strong>Índices</strong> divididos em <strong>Shards</strong> (partições distribuídas entre nós do cluster) com <strong>Replicas</strong> para alta disponibilidade e tolerância a falhas.'
+        ],
+        example: `Fluxo da Stack EFK / ELK:\n[Fluentd ou Logstash]  -> Coleta, filtra e padroniza logs\n        ↓\n[Elasticsearch]        -> ARMAZENA e INDEXA documentos JSON (busca rápida)\n        ↓\n[Kibana]               -> Interface visual para o analista pesquisar e filtrar`,
+        fccTrap: 'A FCC costuma trocar Elasticsearch por Kibana: quem ARMAZENA e INDEXA os logs é o ELASTICSEARCH; o Kibana é apenas a tela visual de consulta!'
+      },
+      {
+        id: 'kibana',
+        category: 'monitor',
+        categoryLabel: 'Stack ELK / EFK (Análise Visual)',
+        accent: 'cyan',
+        icon: '🔎',
+        title: 'Kibana',
+        subtitle: 'Relevância 12% • Interface Visual para Pesquisa, Filtragem e Análise de Logs',
+        priority: 'Média (12% FCC)',
+        overview: 'Interface web de visualização e exploração de dados construída especificamente para operar em par com o Elasticsearch, permitindo a analistas e auditores pesquisar, filtrar e diagnosticar exceções em logs.',
+        keyPoints: [
+          '<strong>Análise e Filtragem de Logs (Discover):</strong> Permite consultar rapidamente stack traces, exceções HTTP, IPs suspeitos e eventos de auditoria usando a linguagem <strong>KQL (Kibana Query Language)</strong> sobre os índices do Elasticsearch.',
+          '<strong>Dashboards & Mapas:</strong> Transforma agregações de documentos JSON em gráficos de barras, linhas temporais, tabelas de erros mais frequentes e alertas de segurança (SIEM).',
+          '<strong>Relação de Dependência:</strong> Assim como o Grafana depende de fontes de métricas, o Kibana <strong>não armazena nem coleta logs diretamente</strong> — ele atua exclusivamente como janela visual sobre o Elasticsearch.'
+        ],
+        example: `# Exemplo de filtro KQL no Kibana para caçar erros em produção:\nservice.name: "api-licitacoes" AND log.level: "ERROR" AND http.response.status_code >= 500`,
+        fccTrap: 'Questão clássica FCC: "Filtrar logs centralizados para localizar rapidamente exceções de aplicação" = KIBANA (e não Fluentd, que apenas coleta e encaminha os logs em segundo plano).'
+      },
+      {
+        id: 'fluentd',
+        category: 'monitor',
+        categoryLabel: 'Stack EFK (Coleta de Logs)',
+        accent: 'cyan',
+        icon: '🌊',
+        title: 'Fluentd (e Logstash)',
+        subtitle: 'Relevância 8% • Coletor, Padronizador e Encaminhador de Logs (Stack EFK)',
+        priority: 'Média-Baixa (8% FCC)',
+        overview: 'Coletor unificado de dados de log open-source (projeto graduado pela CNCF), amplamente utilizado em clusters Kubernetes (geralmente como DaemonSet) para capturar, transformar e rotear logs para destinos centrais.',
+        keyPoints: [
+          '<strong>Stack EFK vs. ELK:</strong> Na stack tradicional <strong>ELK</strong>, o coletor/transformador é o <strong>Logstash</strong> (Elasticsearch + Logstash + Kibana). Em ambientes cloud-native/Kubernetes, o <strong>Fluentd</strong> (ou sua versão ultraleve <em>Fluent Bit</em>) substitui o Logstash, formando a stack <strong>EFK</strong> (Elasticsearch + Fluentd + Kibana).',
+          '<strong>Pipeline de Logs em 3 Passos:</strong> 1) <strong>Input</strong> (lê stdout dos contêineres, syslog, arquivos); 2) <strong>Filter/Parser</strong> (estrutura texto bruto em JSON padronizado e mascara dados sensíveis); 3) <strong>Output</strong> (encaminha com buffer seguro para Elasticsearch, S3 ou Kafka).',
+          '<strong>Sem Interface de Análise Humana:</strong> Roda em segundo plano como encanamento de dados; o analista não usa o Fluentd para pesquisar erros em tela (isso é papel do Kibana).'
+        ],
+        example: `# Papel de cada letra na Stack EFK (Kubernetes / CNCF):\n• E = Elasticsearch (armazena e indexa os logs JSON)\n• F = Fluentd       (coleta dos Pods, padroniza e encaminha)\n• K = Kibana        (interface visual para pesquisar e filtrar)`,
+        fccTrap: 'Não confunda Fluentd com Kibana: o Fluentd é o COLETOR/ENCAMINHADOR de logs (semelhante ao Logstash); ele não oferece tela de pesquisa para o analista filtrar exceções.'
+      },
+      {
+        id: 'observabilidade',
+        category: 'monitor',
+        categoryLabel: 'Observabilidade & Telemetria',
+        accent: 'cyan',
+        icon: '📡',
+        title: 'OpenTelemetry (OTel) & 3 Pilares',
+        subtitle: 'Métricas, Logs, Traces Distribuídos e Instrumentação Padronizada CNCF',
+        priority: 'Alta Incidência',
+        overview: 'Capacidade de inferir o estado interno de um sistema distribuído complexo apenas analisando suas saídas externas (telemetria), usando o padrão aberto OpenTelemetry (OTel) para evitar aprisionamento a fornecedores (vendor lock-in).',
+        keyPoints: [
+          '<strong>Pilar 1 — Métricas:</strong> Valores numéricos agregados ao longo do tempo (séries temporais, como CPU, memória, latência p99, taxa de erro HTTP 500) — domínio do <strong>Prometheus + Grafana</strong>.',
+          '<strong>Pilar 2 — Logs:</strong> Registros discretos e imutáveis de eventos com timestamp (JSON/texto) que explicam o detalhe exato de uma falha — domínio da <strong>Stack EFK/ELK (Fluentd/Logstash + Elasticsearch + Kibana)</strong>.',
+          '<strong>Pilar 3 — Traces (Rastreamento Distribuído):</strong> Acompanham a jornada completa de uma requisição através de múltiplos microsserviços usando um <code>TraceID</code> e múltiplos <code>SpanIDs</code> (ex.: Jaeger / Tempo), instrumentados via <strong>OpenTelemetry (OTel)</strong>.'
+        ],
+        example: `{\n  "timestamp": "2026-12-13T10:15:00Z",\n  "level": "ERROR",\n  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",\n  "service": "servico-contratos",\n  "msg": "Timeout ao consultar PostgreSQL"\n}`,
+        fccTrap: 'Memorize a correlação dos 3 pilares: Métrica aponta o sintoma ("latência subiu"); Trace localiza o gargalo ("travou no serviço B"); Log revela a causa raiz ("deadlock na tabela X").'
+      },
+
+      // --- BLOCO 2: APIS, WEB & SEGURANÇA ---
+      {
+        id: 'rest-openapi',
+        category: 'apis',
+        categoryLabel: 'APIs & Integração',
+        accent: 'purple',
+        icon: '🌐',
+        title: 'APIs RESTful & OpenAPI (Swagger)',
+        subtitle: 'Stateless, Verbos HTTP, Idempotência, Status Codes e Contratos',
+        priority: 'Altíssima Incidência',
+        overview: 'Estilo arquitetural baseado no protocolo HTTP/HTTPS onde recursos são identificados por URIs e manipulados por verbos padronizados de forma sem estado (Stateless), documentados formalmente pela especificação OpenAPI (Swagger).',
+        keyPoints: [
+          '<strong>Restrições REST:</strong> Cliente-Servidor, <strong>Stateless</strong> (o servidor não guarda estado de sessão entre requisições), Cacheável, Interface Uniforme e Sistema em Camadas.',
+          '<strong>Verbos & Idempotência:</strong> <code>GET</code> (seguro e idempotente), <code>POST</code> (cria recurso — NÃO é idempotente), <code>PUT</code> (substitui recurso inteiro — idempotente), <code>PATCH</code> (atualização parcial), <code>DELETE</code> (idempotente).',
+          '<strong>OpenAPI / Swagger:</strong> Especificação declarativa (YAML/JSON) independente de linguagem que descreve endpoints, schemas, parâmetros e códigos HTTP (200 OK, 201 Created, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found).'
+        ],
+        example: `openapi: 3.0.3\ninfo:\n  title: API Processos TCE-GO\n  version: 1.0.0\npaths:\n  /processos/{id}:\n    get:\n      summary: Consulta processo de contas`,
+        fccTrap: 'Pegadinhas clássicas da FCC: 1) POST não é idempotente (chamá-lo 2x cria 2 registros); PUT e DELETE são idempotentes. 2) 401 = não autenticado (quem é você?); 403 = autenticado, mas sem permissão (não autorizado).'
+      },
+      {
+        id: 'graphql-websockets',
+        category: 'apis',
+        categoryLabel: 'APIs Modernas',
+        accent: 'purple',
+        icon: '⚡',
+        title: 'GraphQL & WebSockets',
+        subtitle: 'Over-fetching/Under-fetching vs. Comunicação Full-Duplex em Tempo Real',
+        priority: 'Alta Incidência',
+        overview: 'Tecnologias complementares ao REST: o GraphQL resolve gargalos de consulta de dados em APIs, enquanto o WebSocket estabelece canais bidirecionais persistentes para aplicações em tempo real.',
+        keyPoints: [
+          '<strong>GraphQL:</strong> Linguagem de consulta para APIs que expõe geralmente um <strong>único endpoint</strong> (<code>/graphql</code> via POST). O cliente especifica exatamente os campos desejados, eliminando <strong>Over-fetching</strong> (trazer dados demais) e <strong>Under-fetching</strong> (fazer N+1 requisições). Opera com <em>Queries</em> (leitura), <em>Mutations</em> (escrita) e <em>Subscriptions</em>.',
+          '<strong>WebSockets (RFC 6455):</strong> Inicia com um handshake HTTP (cabeçalho <code>Upgrade: websocket</code>) e promove a conexão TCP para um canal <strong>full-duplex persistente</strong> (baixa latência), onde servidor e cliente enviam mensagens a qualquer instante sem polling.'
+        ],
+        example: `# Consulta GraphQL (retorna apenas nome e status, sem over-fetching)\nquery {\n  auditoria(id: 2026) {\n    numeroProcesso\n    situacao\n  }\n}`,
+        fccTrap: 'REST usa múltiplos endpoints e verbos HTTP para semântica; GraphQL usa tipicamente um único endpoint com schema fortemente tipado onde o cliente dita o formato da resposta.'
+      },
+      {
+        id: 'mensageria-eda',
+        category: 'apis',
+        categoryLabel: 'Arquitetura & Integração',
+        accent: 'purple',
+        icon: '📨',
+        title: 'Mensageria Assíncrona (RabbitMQ & Kafka)',
+        subtitle: 'Arquitetura Orientada a Eventos (EDA), Message Brokers e Streaming',
+        priority: 'Alta Incidência',
+        overview: 'Comunicação assíncrona e desacoplada entre microsserviços por meio de intermediários de mensagens (Message Brokers), aumentando resiliência e absorvendo picos de carga.',
+        keyPoints: [
+          '<strong>RabbitMQ (Message Broker / Protocolo AMQP):</strong> Atua como carteiro inteligente baseado em filas (<em>Queues</em>) e roteadores (<em>Exchanges</em>). Após o consumidor confirmar o processamento (<em>ACK</em>), a mensagem é removida da fila.',
+          '<strong>Apache Kafka (Streaming Distribuído de Eventos):</strong> Armazena eventos em tópicos particionados como um log imutável distribuído (retenção configurável), permitindo que múltiplos consumidores leiam o mesmo fluxo de eventos em velocidades diferentes com altíssima vazão.'
+        ],
+        example: `Desacoplamento via Broker:\n[Portal Denúncias] --publica evento--> [Broker: RabbitMQ / Kafka] ---> [Serviço Triagem]\n                                                                   └──> [Serviço Auditoria]`,
+        fccTrap: 'Na comunicação assíncrona via Message Broker, o produtor (Producer) não fica bloqueado esperando a resposta imediata do consumidor (Consumer), evitando falhas em cascata.'
+      },
+      {
+        id: 'cripto-zerotrust',
+        category: 'apis',
+        categoryLabel: 'Segurança & Criptografia',
+        accent: 'purple',
+        icon: '🔐',
+        title: 'Criptografia, PKI/ICP-Brasil & Zero Trust',
+        subtitle: 'AES vs. RSA/ECC, Hash SHA-256, Assinatura Digital e Arquitetura Zero Trust',
+        priority: 'Altíssima Incidência',
+        overview: 'Fundamentos criptográficos e arquiteturais que garantem Confidencialidade, Integridade, Autenticidade e Não Repúdio nas comunicações e sistemas públicos.',
+        keyPoints: [
+          '<strong>Simétrica vs. Assimétrica vs. Hash:</strong> <strong>Simétrica</strong> (AES, ChaCha20) usa a <em>mesma chave</em> para cifrar e decifrar (rápida, garante confidencialidade). <strong>Assimétrica</strong> (RSA, ECC) usa par de chaves (pública e privada). <strong>Hash</strong> (SHA-256, SHA-3) é função unidirecional de tamanho fixo que garante <strong>integridade</strong>.',
+          '<strong>Assinatura Digital & PKI (ICP-Brasil):</strong> Calcula-se o <strong>hash</strong> do documento e cifra-se apenas esse resumo com a <strong>chave privada do remetente</strong> (qualquer um valida com a chave pública). Garante Autenticidade, Integridade e <strong>Não Repúdio</strong>. Certificados seguem o padrão <strong>X.509</strong>.',
+          '<strong>Zero Trust (Confiança Zero):</strong> Elimina a confiança implícita baseada na localização de rede ("dentro do perímetro = confiável"). Exige verificação explícita contínua, menor privilégio e microssegmentação.'
+        ],
+        example: `Processo de Assinatura Digital:\nDocumento -> [Hash SHA-256] -> Resumo -> [Cifra com Chave Privada RSA/ECC] -> Assinatura Digital\n(Para SIGILO/confidencialidade, cifra-se com a Chave PÚBLICA do destinatário!)`,
+        fccTrap: 'Regra de ouro da FCC: Assinar = cifra com a chave PRIVADA do remetente. Garantir sigilo = cifra com a chave PÚBLICA do destinatário.'
+      },
+      {
+        id: 'oauth-oidc-jwt',
+        category: 'apis',
+        categoryLabel: 'Segurança de APIs & IAM',
+        accent: 'purple',
+        icon: '🔑',
+        title: 'OAuth 2.0, OpenID Connect & JWT',
+        subtitle: 'Autorização Delegada vs. Autenticação e Estrutura de Tokens Assinados',
+        priority: 'Altíssima Incidência',
+        overview: 'Tríade fundamental de identidade e controle de acesso em APIs modernas e microsserviços.',
+        keyPoints: [
+          '<strong>OAuth 2.0:</strong> Protocolo de <strong>AUTORIZAÇÃO delegada</strong> (permite que um app acesse recursos em nome do usuário sem saber sua senha, emitindo um <em>Access Token</em>). Fluxo recomendado para web/mobile: <strong>Authorization Code + PKCE</strong>.',
+          '<strong>OpenID Connect (OIDC):</strong> Camada de <strong>AUTENTICAÇÃO</strong> construída sobre o OAuth 2.0 que verifica a identidade do usuário e emite um <strong>ID Token</strong> (sempre em formato JWT) contendo claims do perfil.',
+          '<strong>JWT (JSON Web Token — RFC 7519):</strong> Token compacto separado por pontos: <code>Header.Payload.Signature</code> (codificados em Base64URL). <strong>Atenção:</strong> o Payload é apenas codificado (legível por qualquer um), e não criptografado (a menos que se use JWE).'
+        ],
+        example: `eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.   // Header (algoritmo RS256)\neyJzdWIiOiJ0ZWNuaWNvX3RpIiwicm9sZSI6ImF1ZGl0b3IifQ. // Payload (Base64URL)\nSflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c        // Signature (Integridade)`,
+        fccTrap: 'Pegadinhas clássicas da FCC: 1) OAuth 2.0 = Autorização; OIDC = Autenticação. 2) JWT padrão (JWS) garante INTEGRIDADE e AUTENTICIDADE via assinatura, mas NÃO confidencialidade (seus dados em Base64URL são legíveis!).'
+      },
+      {
+        id: 'devsecops',
+        category: 'apis',
+        categoryLabel: 'Segurança no Ciclo de Vida',
+        accent: 'purple',
+        icon: '🛡️',
+        title: 'DevSecOps (SAST, DAST, SCA) & OWASP 2025',
+        subtitle: 'Shift-Left Security, Caixa-Branca vs. Caixa-Preta e Top 10',
+        priority: 'Altíssima Incidência',
+        overview: 'Incorpora práticas automatizadas de segurança desde as primeiras etapas do desenvolvimento (Shift-Left), impedindo que vulnerabilidades cheguem à produção.',
+        keyPoints: [
+          '<strong>SAST (Static Application Security Testing):</strong> Análise <strong>estática</strong> de caixa-branca no código-fonte/bytecode sem executar o sistema (detecta SQL Injection, hard-coded secrets).',
+          '<strong>DAST (Dynamic Application Security Testing):</strong> Análise <strong>dinâmica</strong> de caixa-preta contra a aplicação em execução em homologação via requisições HTTP (detecta XSS, falhas de configuração/autenticação).',
+          '<strong>SCA (Software Composition Analysis):</strong> Audita dependências externas e contêineres em busca de vulnerabilidades conhecidas (CVEs) e licenças.',
+          '<strong>OWASP Top 10:2025:</strong> Destaque para Broken Access Control (A01), Security Misconfiguration (A02), Software Supply Chain Failures (A03) e Mishandling of Exceptional Conditions (A10).'
+        ],
+        example: `# Esteira DevSecOps em camadas:\nCommit -> Secret Scanning -> SAST (código próprio) -> SCA (bibliotecas) -> Build Docker -> DAST (app rodando)`,
+        fccTrap: 'Não inverta: SAST = estático / caixa-branca / código parado. DAST = dinâmico / caixa-preta / aplicação em execução. SCA = bibliotecas de terceiros (CVEs).'
+      },
+      {
+        id: 'stack-web',
+        category: 'apis',
+        categoryLabel: 'Desenvolvimento de Sistemas',
+        accent: 'purple',
+        icon: '💻',
+        title: 'Stack Web (React, TypeScript, Node.js, Python & Java)',
+        subtitle: 'Linguagens e Frameworks Efetivamente Previstos no Edital TCE-GO',
+        priority: 'Alta Incidência',
+        overview: 'Conjunto enxuto e moderno de linguagens e bibliotecas cobrado no item de Desenvolvimento de Sistemas do TCE-GO 2026.',
+        keyPoints: [
+          '<strong>Front-end (HTML5, CSS3, TypeScript & React):</strong> HTML5 traz tags semânticas (<code>&lt;article&gt;</code>, <code>&lt;nav&gt;</code>); CSS3 organiza layouts responsivos (Flexbox/Grid); <strong>TypeScript</strong> adiciona tipagem estática ao JavaScript (transpilado para JS); <strong>React</strong> constrói interfaces baseadas em componentes, estado (<code>useState</code>) e Virtual DOM.',
+          '<strong>Back-end & Scripts (Node.js, Python & Java Básico):</strong> <strong>Node.js</strong> executa JS no servidor com I/O assíncrono não bloqueante (Event Loop); <strong>Python</strong> domina automação, APIs e Ciência de Dados; <strong>Java</strong> é cobrado apenas em <em>conceitos básicos</em> (POO, tipos primitivos, exceções, coleções).'
+        ],
+        example: `// TypeScript + React (Componente Tipado)\ninterface AuditoriaProps { id: number; status: 'ABERTO' | 'CONCLUIDO'; }\nexport function CardAuditoria({ id, status }: AuditoriaProps) {\n  return <div>Processo #{id}: {status}</div>;\n}`,
+        fccTrap: 'Atenção máxima: Angular, jQuery, Bootstrap, Spring Boot, JPA/Hibernate e JSP NÃO caem no TCE-GO 2026! O edital limitou Java a conceitos básicos.'
+      },
+      {
+        id: 'testes',
+        category: 'apis',
+        categoryLabel: 'Qualidade de Software',
+        accent: 'purple',
+        icon: '🧪',
+        title: 'Testes de Software & ISO/IEC 25010',
+        subtitle: 'Pirâmide de Testes, Padrão Triple A (AAA) e Atributos de Qualidade',
+        priority: 'Alta Incidência',
+        overview: 'Verificação e validação sistemática do software para garantir conformidade funcional e não funcional ao longo da esteira de entrega.',
+        keyPoints: [
+          '<strong>Níveis de Teste:</strong> <strong>Unitário</strong> (menor unidade/função isolada com mocks/stubs — base da pirâmide), <strong>Integração</strong> (comunicação entre módulos, APIs e BD), <strong>Sistema/Funcional</strong> (caixa-preta ponta a ponta) e <strong>Aceitação</strong> (validação pelo usuário/negócio).',
+          '<strong>Padrão Triple A (AAA):</strong> Estrutura limpa de testes unitários: <strong>Arrange</strong> (prepara cenário/dados), <strong>Act</strong> (executa a ação testada) e <strong>Assert</strong> (verifica o resultado esperado).',
+          '<strong>Tipos Não Funcionais:</strong> <strong>Regressão</strong> (garante que mudanças não quebraram o que já funcionava), <strong>Carga</strong> (comportamento sob demanda esperada) e <strong>Estresse</strong> (leva além do limite até o ponto de ruptura).'
+        ],
+        example: `// Padrão Triple A (AAA)\ntest('deve calcular multa contratual corretamente', () => {\n  const contrato = new Contrato(10000); // Arrange\n  const multa = contrato.calcularMulta(0.05); // Act\n  expect(multa).toBe(500); // Assert\n});`,
+        fccTrap: 'Diferença de prova: Teste de Carga avalia o sistema dentro dos limites operacionais esperados; Teste de Estresse ultrapassa deliberadamente a capacidade máxima para observar como o sistema falha e se recupera.'
+      },
+
+      // --- BLOCO 3: BANCOS DE DADOS & BIG DATA ---
+      {
+        id: 'postgresql',
+        category: 'dados',
+        categoryLabel: 'Bancos Relacionais',
+        accent: 'amber',
+        icon: '🐘',
+        title: 'PostgreSQL',
+        subtitle: 'MVCC, VACUUM, Índices B-Tree/GIN/BRIN e pg_basebackup',
+        priority: 'Altíssima Incidência',
+        overview: 'SGBD objeto-relacional open-source de alta robustez, amplamente adotado no setor público e cobrado em detalhes administrativos e de otimização pela FCC.',
+        keyPoints: [
+          '<strong>Controle de Concorrência (MVCC):</strong> Leitores nunca bloqueiam escritores e escritores nunca bloqueiam leitores, pois atualizações criam novas versões de tuplas. O processo <strong>VACUUM / Autovacuum</strong> recupera espaço de tuplas mortas e previne transaction ID wraparound.',
+          '<strong>Tipos de Índices Especializados:</strong> <strong>B-Tree</strong> (padrão para igualdade e intervalos), <strong>GIN</strong> (Generalized Inverted Index — ideal para JSONB, arrays e busca textual Full-Text) e <strong>BRIN</strong> (Block Range Index — ultracompacto para tabelas gigantes ordenadas fisicamente, como logs/datas).',
+          '<strong>Backup e Alta Disponibilidade:</strong> <code>pg_dump</code> (backup lógico SQL/custom), <code>pg_basebackup</code> (backup físico online para Point-in-Time Recovery — PITR via WAL).'
+        ],
+        example: `-- Criando índice GIN para consultas rápidas em coluna JSONB\nCREATE INDEX idx_contratos_meta ON contratos USING GIN (metadados_jsonb);\n\n-- Ponto de salvamento dentro de transação\nBEGIN;\nSAVEPOINT sp1;\nDELETE FROM itens_temp;\nROLLBACK TO SAVEPOINT sp1;\nCOMMIT;`,
+        fccTrap: 'A FCC adora cobrar o comando VACUUM (limpeza de tuplas mortas do MVCC), o backup físico com pg_basebackup e índices GIN para dados semiestruturados JSONB.'
+      },
+      {
+        id: 'oracle',
+        category: 'dados',
+        categoryLabel: 'Bancos Relacionais',
+        accent: 'amber',
+        icon: '🏛️',
+        title: 'Oracle Database 19c',
+        subtitle: 'Arquitetura (SGA, LGWR, SMON), Tablespaces, Redo Logs e Visões DBA_',
+        priority: 'Altíssima Incidência',
+        overview: 'SGBD relacional corporativo presente na infraestrutura crítica de grandes tribunais, com arquitetura de memória e processos em segundo plano frequentemente explorados pela FCC.',
+        keyPoints: [
+          '<strong>Estruturas de Memória:</strong> <strong>SGA (System Global Area)</strong> é compartilhada por todos os processos (inclui Database Buffer Cache, Shared Pool e Redo Log Buffer). <strong>PGA (Program Global Area)</strong> é privada de cada processo servidor.',
+          '<strong>Processos Background Essenciais:</strong> <strong>DBWn</strong> (grava blocos sujos do cache nos Datafiles), <strong>LGWR</strong> (grava entradas do Redo Log Buffer nos Online Redo Logs no COMMIT — garante durabilidade), <strong>CKPT</strong> (atualiza cabeçalhos) e <strong>SMON</strong> (recuperação automática após falha de instância).',
+          '<strong>Armazenamento & Dicionário:</strong> Tablespace → Segment → Extent → Oracle Data Block. Visões do dicionário: <code>USER_</code> (objetos do usuário), <code>ALL_</code> (acessíveis) e <code>DBA_</code> (todo o banco). Backup físico padrão via <strong>RMAN</strong>.'
+        ],
+        example: `-- Consultando tablespaces e restrições únicas no Oracle\nALTER TABLE auditores ADD CONSTRAINT uk_auditor_cpf UNIQUE (cpf);\nSELECT tablespace_name, status FROM dba_tablespaces;`,
+        fccTrap: 'Quem garante a Durabilidade (D do ACID) no momento do COMMIT no Oracle é o processo LGWR gravando nos Online Redo Logs (e não o DBWn gravando imediatamente nos Datafiles!).'
+      },
+      {
+        id: 'mongodb',
+        category: 'dados',
+        categoryLabel: 'Bancos NoSQL',
+        accent: 'amber',
+        icon: '🍃',
+        title: 'MongoDB (Orientado a Documentos)',
+        subtitle: 'Documentos BSON, Schema Flexível, Aggregation Pipeline e Sharding',
+        priority: 'Alta Incidência',
+        overview: 'Banco de dados NoSQL orientado a documentos que armazena registros autocontidos em formato BSON (Binary JSON), oferecendo alta flexibilidade de esquema e escalabilidade horizontal.',
+        keyPoints: [
+          '<strong>Hierarquia:</strong> Database → <strong>Collection</strong> (equivalente flexível à tabela) → <strong>Document</strong> (equivalente ao registro, identificado obrigatoriamente pelo campo <code>_id</code>).',
+          '<strong>Modelagem:</strong> Favorece documentos embutidos (<em>embedding</em>) para leituras atômicas rápidas em vez de JOINs custosos, suportando também <strong>Aggregation Pipeline</strong> (<code>$match</code>, <code>$group</code>, <code>$project</code>) e transações ACID multi-documento.',
+          '<strong>Alta Disponibilidade & Escala:</strong> <strong>Replica Set</strong> (failover automático com nó Primary e Secondaries) e <strong>Sharding</strong> (particionamento horizontal de dados entre múltiplos servidores).'
+        ],
+        example: `db.processos.aggregate([\n  { $match: { exercicio: 2026, status: "IRREGULAR" } },\n  { $group: { _id: "$unidade", total: { $sum: "$valor" } } }\n]);`,
+        fccTrap: 'MongoDB utiliza BSON (que suporta tipos extras como ObjectId, Date e Decimal128 além do JSON padrão) e escala horizontalmente via Sharding.'
+      },
+      {
+        id: 'redis',
+        category: 'dados',
+        categoryLabel: 'Bancos NoSQL em Memória',
+        accent: 'amber',
+        icon: '⚡',
+        title: 'Redis (Chave-Valor em Memória)',
+        subtitle: 'Sub-milissegundo, Cache, Sessões, TTL, Pub/Sub e Persistência RDB/AOF',
+        priority: 'Alta Incidência',
+        overview: 'Armazenamento de estruturas de dados em memória (In-Memory Key-Value Store) com latência abaixo de 1 milissegundo, ideal para cache distribuído, gerenciamento de sessões, rate limiting e filas.',
+        keyPoints: [
+          '<strong>Estruturas Ricas:</strong> Não guarda apenas strings — suporta Strings, Hashes, Lists, Sets, Sorted Sets (rankings/filas de prioridade) e Streams.',
+          '<strong>Expiração & Cache:</strong> Suporte nativo a <strong>TTL (Time-To-Live)</strong> para invalidação automática de chaves e políticas de despejo (LRU/LFU).',
+          '<strong>Persistência Opcional:</strong> Embora rode em RAM, persiste em disco via <strong>RDB</strong> (snapshots pontuais) e <strong>AOF</strong> (Append-Only File, registro contínuo de comandos de escrita).'
+        ],
+        example: `SET sessao:token_991 "auditor_joao" EX 3600\nZADD ranking_alertas 98.5 "contrato_402"\nTTL sessao:token_991`,
+        fccTrap: 'Não diga que o Redis perde todos os dados obrigatoriamente ao reiniciar: ele possui mecanismos configuráveis de persistência em disco (RDB snapshots e AOF log).'
+      },
+      {
+        id: 'bancos-vetoriais',
+        category: 'dados',
+        categoryLabel: 'Dados para IA & RAG',
+        accent: 'amber',
+        icon: '🧭',
+        title: 'Bancos de Dados Vetoriais',
+        subtitle: 'Embeddings, Busca Semântica, Similaridade de Cosseno e Índices HNSW',
+        priority: 'Altíssima Incidência',
+        overview: 'Bancos especializados em armazenar, indexar e consultar vetores densos de alta dimensionalidade (embeddings) gerados por modelos de IA para recuperar informações por significado semântico, e não apenas palavras-chave exatas.',
+        keyPoints: [
+          '<strong>Embeddings:</strong> Representações numéricas (arrays de centenas ou milhares de números reais) que capturam o significado semântico de textos, imagens ou áudios. Conceitos próximos ficam geometricamente próximos no espaço vetorial.',
+          '<strong>Métricas de Similaridade:</strong> <strong>Similaridade de Cosseno</strong> (mede o ângulo entre dois vetores, independente da magnitude), Produto Interno (Dot Product) e Distância Euclidiana (L2).',
+          '<strong>Algoritmos de Busca Aproximada (ANN):</strong> Para buscar milhões de vetores em milissegundos, usam índices como <strong>HNSW</strong> (Hierarchical Navigable Small World) e IVF. Exemplos: pgvector (extensão PostgreSQL), Qdrant, Pinecone, Milvus, Chroma.'
+        ],
+        example: `-- Busca semântica no PostgreSQL com extensão pgvector (<=> distância de cosseno)\nSELECT titulo, ementa\nFROM acordaos_tce\nORDER BY embedding <=> '[0.012, -0.441, 0.892, ...]'::vector\nLIMIT 5;`,
+        fccTrap: 'Bancos tradicionais usam índices B-Tree para correspondência exata ou prefixo; Bancos Vetoriais usam índices ANN (como HNSW) e métricas geométricas (cosseno) para similaridade semântica.'
+      },
+      {
+        id: 'acid-etl',
+        category: 'dados',
+        categoryLabel: 'Fundamentos de Dados & BI',
+        accent: 'amber',
+        icon: '🔄',
+        title: 'Transações ACID, Isolamento & ETL/ELT',
+        subtitle: 'Anomalias de Concorrência, OLTP vs. OLAP e Pipelines de Dados',
+        priority: 'Alta Incidência',
+        overview: 'Pilares que garantem a integridade transacional nos sistemas operacionais (OLTP) e a preparação confiável de dados para análise e auditoria (OLAP / Ciência de Dados).',
+        keyPoints: [
+          '<strong>ACID:</strong> <strong>A</strong>tomicidade (tudo ou nada), <strong>C</strong>onsistência (regras/constraints preservadas), <strong>I</strong>solamento (transações concorrentes não interferem entre si) e <strong>D</strong>urabilidade (persiste após COMMIT).',
+          '<strong>Níveis de Isolamento SQL:</strong> <em>Read Uncommitted</em> (permite Dirty Read), <em>Read Committed</em> (evita Dirty Read, permite Non-Repeatable Read), <em>Repeatable Read</em> (evita Non-Repeatable Read, permite Phantom Read no padrão SQL) e <em>Serializable</em> (isolamento total).',
+          '<strong>ETL vs. ELT:</strong> No <strong>ETL</strong>, os dados são transformados num servidor intermediário antes de carregar no destino; no <strong>ELT</strong> (padrão moderno em nuvem), carrega-se o dado bruto primeiro e transforma-se dentro do próprio motor analítico.'
+        ],
+        example: `-- Evitando Dirty Read e garantindo consistência:\nSET TRANSACTION ISOLATION LEVEL REPEATABLE READ;\nBEGIN;\nSELECT saldo FROM dotacao WHERE id = 10;\nCOMMIT;`,
+        fccTrap: 'Memorize a escada de anomalias SQL-92: Read Committed bloqueia Dirty Read; Repeatable Read bloqueia Non-Repeatable Read; Serializable bloqueia Phantom Read (leitura fantasma).'
+      },
+
+      // --- BLOCO 4: IA GENERATIVA, MODELOS & AGENTES ---
+      {
+        id: 'llms',
+        category: 'ia',
+        categoryLabel: 'IA Generativa (Em Verde)',
+        accent: 'emerald',
+        icon: '🧠',
+        title: 'LLMs (Large Language Models)',
+        subtitle: 'Arquitetura Transformer, Tokens, Janela de Contexto, Temperatura e Prompting',
+        priority: 'Altíssima Incidência',
+        overview: 'Modelos fundacionais de aprendizado profundo baseados na arquitetura Transformer (mecanismo de autoatenção / Self-Attention) treinados em massivos volumes de texto para prever tokens e resolver tarefas complexas de linguagem e código.',
+        keyPoints: [
+          '<strong>Tokens & Janela de Contexto:</strong> Texto é segmentado em subpalavras (tokens). A <strong>Janela de Contexto</strong> é o limite máximo de tokens (entrada + saída) que o modelo consegue processar simultaneamente na memória de trabalho.',
+          '<strong>Parâmetros de Geração:</strong> <strong>Temperatura</strong> (controla aleatoriedade/criatividade: próxima de <code>0.0</code> = determinística e factual, ideal para auditoria/código; próxima de <code>1.0</code> = criativa) e <strong>Top-P (Nucleus Sampling)</strong>.',
+          '<strong>Engenharia de Prompts & Contexto:</strong> <em>Zero-shot</em> (sem exemplos), <em>Few-shot</em> (com exemplos de entrada/saída), <em>Chain-of-Thought (CoT)</em> (induz raciocínio passo a passo) e gestão dinâmica do contexto.'
+        ],
+        example: `// Configuração recomendada para auditoria/extração factual em API de LLM:\n{\n  "model": "claude-sonnet-4-6",\n  "temperature": 0.0,\n  "system": "Responda exclusivamente com base nas normas do TCE-GO fornecidas."\n}`,
+        fccTrap: 'Para tarefas analíticas, extração de dados e geração de código em órgãos públicos, usa-se Temperatura BAIXA (próxima de zero) para reduzir variabilidade e alucinações.'
+      },
+      {
+        id: 'rag',
+        category: 'ia',
+        categoryLabel: 'IA Generativa (Em Verde)',
+        accent: 'emerald',
+        icon: '📚',
+        title: 'RAG (Retrieval-Augmented Generation)',
+        subtitle: 'Indexação (Chunking + Embeddings) e Geração Ancorada em Documentos',
+        priority: 'Altíssima Incidência',
+        overview: 'Arquitetura que conecta um LLM a uma base de conhecimento externa e atualizada (como acórdãos, leis e resoluções do TCE-GO), recuperando trechos relevantes antes de gerar a resposta.',
+        keyPoints: [
+          '<strong>Fase 1 — Ingestão / Indexação (Offline):</strong> Documentos institucionais (PDFs, normas) → Divisão em pedaços menores (<strong>Chunking</strong> com overlap) → Conversão em vetores por modelo de <strong>Embeddings</strong> → Gravação em <strong>Banco Vetorial</strong>.',
+          '<strong>Fase 2 — Recuperação e Geração (Online):</strong> Pergunta do usuário vira vetor → Busca por similaridade no Banco Vetorial recupera os Top-K chunks → Prompt aumentado (Pergunta + Chunks recuperados) → LLM gera resposta fundamentada com citação de fontes.',
+          '<strong>RAG vs. Fine-Tuning:</strong> O <strong>RAG</strong> injeta conhecimento dinâmico/atualizado sem retreinar pesos, reduz alucinações e permite controle de acesso por documento; o <strong>Fine-Tuning</strong> ajusta o comportamento/estilo interno do modelo, sendo caro e inadequado para fatos que mudam todo dia.'
+        ],
+        example: `Fluxo RAG:\n[Resolução RA 17/2024] -> Chunking -> Embedding -> [Vector DB]\n                                                        |\n[Pergunta Servidor] -> Embedding -> Busca Top-3 --------+\n                                       |\n[Prompt + Trechos Reais] -> [LLM] -> Resposta Auditável sem Alucinação`,
+        fccTrap: 'A FCC adora comparar RAG vs. Fine-Tuning: para consultar normas recentes do Tribunal sem retreinar o modelo e mitigando alucinações, a solução arquitetural correta é o RAG!'
+      },
+      {
+        id: 'mcp',
+        category: 'ia',
+        categoryLabel: 'Interoperabilidade Agentiva',
+        accent: 'emerald',
+        icon: '🔌',
+        title: 'MCP (Model Context Protocol)',
+        subtitle: 'O "USB-C da IA": Arquitetura Host, Client, Server e Primitivas',
+        priority: 'Altíssima Incidência',
+        overview: 'Protocolo aberto padronizado (baseado em JSON-RPC 2.0) que permite que aplicações de IA (IDEs, agentes CLI, assistentes) se conectem de forma uniforme e segura a fontes de dados e ferramentas externas, resolvendo o problema de integração NxM.',
+        keyPoints: [
+          '<strong>Arquitetura Cliente-Servidor:</strong> <strong>MCP Host</strong> (aplicação principal onde o usuário interage, ex.: Claude Code, IDE), <strong>MCP Client</strong> (mantém conexão 1:1 com cada servidor dentro do Host) e <strong>MCP Server</strong> (serviço leve que expõe capacidades específicas, como acesso ao PostgreSQL ou Git).',
+          '<strong>3 Primitivas Expostas pelo MCP Server:</strong> <strong>Tools</strong> (funções executáveis controladas pelo modelo, ex.: rodar query), <strong>Resources</strong> (dados/arquivos estruturados para leitura de contexto) e <strong>Prompts</strong> (templates reutilizáveis de fluxo).',
+          '<strong>Segurança:</strong> Exige isolamento de privilégios, validação de entradas e consentimento explícito do usuário (Human-in-the-Loop) antes de executar Tools destrutivas.'
+        ],
+        example: `// Arquitetura MCP (JSON-RPC 2.0):\n[IDE / Claude Code (MCP Host)]\n   ├── MCP Client 1 <---> [MCP Server PostgreSQL] (Resource: schemas, Tool: select_readonly)\n   └── MCP Client 2 <---> [MCP Server GitLab]     (Tool: criar_merge_request)`,
+        fccTrap: 'O MCP já caiu em provas da FCC em 2026! Ele NÃO é um modelo de linguagem (LLM), mas sim um protocolo aberto de interoperabilidade entre hosts de IA e servidores de contexto/ferramentas.'
+      },
+      {
+        id: 'agentes-cli',
+        category: 'ia',
+        categoryLabel: 'Engenharia Assistida por IA',
+        accent: 'emerald',
+        icon: '🤖',
+        title: 'Agentes CLI (Claude Code & Antigravity CLI)',
+        subtitle: 'Ciclo Agentivo, Tool Use, Skills, Self-Healing e Intent-Based Programming',
+        priority: 'Alta Incidência',
+        overview: 'Sistemas agentivos autônomos que operam diretamente no terminal (CLI) ou IDE, planejando tarefas em múltiplos passos, editando repositórios inteiros, executando comandos e corrigindo próprios erros.',
+        keyPoints: [
+          '<strong>Intent-Based Programming:</strong> Paradigma onde o engenheiro especifica <em>o que</em> deseja (intenção, requisitos e critérios de aceite) e o agente orquestra o <em>como</em> (código e testes), deslocando o foco humano para arquitetura e revisão.',
+          '<strong>Tool Use (Function Calling):</strong> O LLM emite uma chamada estruturada (JSON) solicitando uma ação externa (ler arquivo, rodar pytest, buscar via MCP); o ambiente executor roda a ferramenta e devolve o resultado ao loop do agente.',
+          '<strong>Skills & Self-Healing:</strong> <strong>Skills</strong> são pacotes modulares de instruções e fluxos especializados carregados sob demanda. <strong>Self-Healing</strong> é a capacidade de ler o traceback de um teste falho, ajustar o código e reexecutar até passar.',
+          '<strong>Governança:</strong> Exige supervisão humana obrigatória, revisão de diffs, bloqueio contra <em>Prompt Injection</em> e não envio de dados sigilosos sem controle.'
+        ],
+        example: `# Ciclo Agentivo Autônomo (Claude Code / Antigravity CLI):\n1. Planejar (lê estrutura do repo) -> 2. Agir (edita arquivos + Tool Use)\n3. Observar (roda pytest e lê erro) -> 4. Corrigir (Self-healing) -> 5. Revisão Humana`,
+        fccTrap: 'Diferença de prova: Tool Use é a chamada estruturada (JSON) de uma função executável externa; Skills são pacotes modulares de instruções/fluxos especializados carregados sob demanda.'
+      },
+      {
+        id: 'ml-redes-neurais',
+        category: 'ia',
+        categoryLabel: 'Ciência de Dados & IA',
+        accent: 'emerald',
+        icon: '📈',
+        title: 'Machine Learning, Deep Learning & Métricas',
+        subtitle: 'Supervisionado vs. Não Supervisionado, CNN/RNN, Overfitting e Matriz de Confusão',
+        priority: 'Alta Incidência',
+        overview: 'Fundamentos de aprendizado estatístico e redes neurais profundas cobrados no bloco de IA, Ciência de Dados e Automação do TCE-GO.',
+        keyPoints: [
+          '<strong>Paradigmas de ML:</strong> <strong>Supervisionado</strong> (dados rotulados: Classificação e Regressão — ex.: Árvores de Decisão, Random Forest, Regressão Logística), <strong>Não Supervisionado</strong> (dados sem rótulo: Clusterização K-Means e Redução de Dimensionalidade PCA) e <strong>Por Reforço</strong> (agente aprende por recompensas/penalidades).',
+          '<strong>Redes Neurais & Deep Learning:</strong> <strong>CNN</strong> (Redes Convolucionais — processamento de imagens/visão), <strong>RNN / LSTM</strong> (Redes Recorrentes — séries temporais e sequências), funções de ativação (ReLU, Sigmoid) e regularização (L1/L2, Dropout) contra <strong>Overfitting</strong> (sobreajuste).',
+          '<strong>Métricas de Avaliação:</strong> Classificação (Acurácia, Precisão, Recall/Sensibilidade, F1-Score, Curva ROC-AUC) e Regressão (RMSE, MAE, R²).'
+        ],
+        example: `# Fórmulas campeãs de prova na Matriz de Confusão:\nPrecisão = VP / (VP + FP)   -> Dos que previ positivos, quantos acertei?\nRecall   = VP / (VP + FN)   -> Dos positivos reais, quantos detectei?\nF1-Score = 2 * (Precisão * Recall) / (Precisão + Recall)`,
+        fccTrap: 'Overfitting = erro muito baixo no treino, mas erro alto nos dados de teste (decorou ruído). Underfitting = erro alto tanto no treino quanto no teste (modelo simples demais).'
+      },
+
+      // --- BLOCO 5: GOVERNANÇA & NORMAS TCE-GO ---
+      {
+        id: 'agil-governanca',
+        category: 'gov',
+        categoryLabel: 'Métodos Ágeis & Planejamento',
+        accent: 'indigo',
+        icon: '🔁',
+        title: 'Scrum, Kanban & Extreme Programming (XP)',
+        subtitle: 'Ciclos Curtos, Papéis Scrum, Limite de WIP no Kanban e Práticas de Engenharia XP',
+        priority: 'Alta Incidência',
+        overview: 'Frameworks e métodos adaptativos para planejar, priorizar e entregar software de valor em ciclos incrementais, diretamente conectados à fase PLAN do Loop Infinito DevOps.',
+        keyPoints: [
+          '<strong>Scrum:</strong> Time multifuncional composto por <strong>Product Owner</strong> (maximiza valor e gerencia o Product Backlog), <strong>Scrum Master</strong> (facilitador e removedor de impedimentos) e <strong>Developers</strong>. Eventos em time-box: Sprint (1–4 semanas), Sprint Planning, Daily Scrum (15 min), Sprint Review (inspeção do incremento) e Sprint Retrospective (melhoria do processo).',
+          '<strong>Kanban:</strong> Fluxo contínuo e puxado (<em>pull system</em>) sem sprints obrigatórias, focado em visualizar o fluxo no quadro, <strong>limitar o Trabalho em Progresso (WIP)</strong> e medir <em>Lead Time</em> e <em>Cycle Time</em>.',
+          '<strong>XP (Extreme Programming):</strong> Foco técnico em qualidade de código: <strong>TDD</strong> (Test-Driven Development: Red → Green → Refactor), <strong>Pair Programming</strong>, Refatoração contínua, Código Coletivo e Integração Contínua.'
+        ],
+        example: `Diferença de prova (Scrum):\n• Sprint Review        -> inspeciona o PRODUTO (incremento) com stakeholders.\n• Sprint Retrospective -> inspeciona o PROCESSO e o time para melhorar a próxima Sprint.`,
+        fccTrap: 'No Scrum, o Product Owner é o ÚNICO responsável por gerenciar e priorizar o Product Backlog (nunca um comitê ou o Scrum Master). Já no Kanban, o foco central é limitar o WIP.'
+      },
+      {
+        id: 'iso-38500',
+        category: 'gov',
+        categoryLabel: 'Governança de TI',
+        accent: 'indigo',
+        icon: '🏛️',
+        title: 'ISO/IEC 38500:2024 (Governança de TI)',
+        subtitle: 'Corpo Diretivo, Modelo EDM (+ Envolver) e os 6 Princípios',
+        priority: 'Altíssima Incidência',
+        overview: 'Norma internacional de Governança de TI voltada exclusivamente ao <strong>corpo diretivo</strong> (alta administração e dirigentes), orientando o uso eficaz, eficiente e aceitável da TI na organização.',
+        keyPoints: [
+          '<strong>Modelo EDM (Ciclo da Alta Direção):</strong> <strong>Avaliar (Evaluate)</strong> o uso atual e futuro da TI; <strong>Dirigir (Direct)</strong> atribuindo responsabilidades e aprovando planos/políticas; <strong>Monitorar (Monitor)</strong> desempenho e conformidade. A revisão 2024 destacou também o engajamento/envolvimento das partes interessadas.',
+          '<strong>Os 6 Princípios da Boa Governança:</strong> 1) Responsabilidade, 2) Estratégia, 3) Aquisição, 4) Desempenho, 5) Conformidade e 6) Comportamento Humano.',
+          '<strong>Governança vs. Gestão:</strong> Governança avalia, direciona e monitora (alta direção); Gestão planeja, constrói, executa e monitora operações (COBIT/ITIL).'
+        ],
+        example: `Ciclo ISO/IEC 38500:2024:\n[Pressões e Necessidades] ---> (AVALIAR) ---> (DIRIGIR) ---> [Planos e Políticas de TI]\n                                  ^                              |\n                                  └--------- (MONITORAR) <-------┘`,
+        fccTrap: 'Pegadinha clássica da FCC: a ISO/IEC 38500 NÃO é destinada aos gerentes técnicos ou analistas operacionais de TI, mas sim ao CORPO DIRETIVO da organização!'
+      },
+      {
+        id: 'cobit-itil-pmbok',
+        category: 'gov',
+        categoryLabel: 'Frameworks & Projetos',
+        accent: 'indigo',
+        icon: '📊',
+        title: 'COBIT 2019, ITIL 4 & PMBOK 8ª Edição',
+        subtitle: 'Sistema de Governança, Cadeia de Valor de Serviço e Entrega de Valor',
+        priority: 'Alta Incidência',
+        overview: 'Tríade de boas práticas de governança corporativa de I&T, gerenciamento de serviços de TI e gerenciamento de projetos.',
+        keyPoints: [
+          '<strong>COBIT 2019:</strong> Separa claramente <strong>Governança (EDM — 5 objetivos)</strong> de <strong>Gestão (APO, BAI, DSS, MEA — 35 objetivos)</strong>, totalizando 40 objetivos e 7 componentes do sistema de governança.',
+          '<strong>ITIL 4:</strong> Centrada no <strong>Sistema de Valor de Serviço (SVS)</strong> e na Cadeia de Valor de Serviço, cobrindo práticas como Gerenciamento de Incidentes (restaurar serviço rápido), Problemas (causa raiz) e Habilitação de Mudanças.',
+          '<strong>PMBOK 8ª Edição:</strong> Abandona a antiga divisão rígida em 5 grupos de processos (da 6ª ed.) e foca em <strong>princípios de gerenciamento, domínios de desempenho, entrega de valor</strong> e adaptação (<em>tailoring</em>) entre abordagens preditivas, ágeis e híbridas.'
+        ],
+        example: `ITIL 4 — Diferença vital:\nIncidente = interrupção não planejada (foco: restaurar operação rápido).\nProblema  = causa raiz de um ou mais incidentes (foco: eliminar definitivamente).`,
+        fccTrap: 'Cuidado com questões antigas que cobram os "5 grupos de processos do PMBOK 6ª ed.": o edital TCE-GO 2026 exige explicitamente o PMBOK 8ª edição!'
+      },
+      {
+        id: 'lgpd-marco-civil',
+        category: 'gov',
+        categoryLabel: 'Legislação Aplicada à TI (Em Verde)',
+        accent: 'indigo',
+        icon: '⚖️',
+        title: 'LGPD (Lei 13.709/18) & Marco Civil (Lei 12.965/14)',
+        subtitle: 'Anonimização vs. Pseudonimização, Privacy by Design e Guarda de Logs',
+        priority: 'Altíssima Incidência',
+        overview: 'Normas federais centrais na engenharia e operação de sistemas públicos, cobradas pela FCC na interface entre arquitetura de software e conformidade legal.',
+        keyPoints: [
+          '<strong>Anonimização vs. Pseudonimização (Art. 13 LGPD):</strong> <strong>Anonimização</strong> é irreversível por meios técnicos razoáveis (dado sai da LGPD, salvo se usado para profiling). <strong>Pseudonimização</strong> substitui identificadores por código/chave guardada em separado — é <strong>reversível</strong> e continua sendo dado pessoal sujeito à LGPD.',
+          '<strong>Privacy by Design & by Default (Art. 46, § 2º):</strong> <em>By Design</em> = privacidade pensada desde a arquitetura; <em>By Default</em> = configuração padrão já mais restritiva sem exigir ação do usuário + <strong>Minimização</strong> (Princípio da Necessidade).',
+          '<strong>Marco Civil da Internet (Prazos de Guarda):</strong> Provedor de <strong>Conexão</strong> guarda registros de conexão por <strong>1 ano</strong> (vedado guardar acesso a aplicações). Provedor de <strong>Aplicações</strong> guarda registros de acesso por <strong>6 meses</strong>.'
+        ],
+        example: `Resumo de Prazos — Marco Civil da Internet:\n• Registro de Conexão (IP, data/hora início e fim)  -> Provedor de Conexão   -> 1 ANO\n• Registro de Acesso a Aplicações                  -> Provedor de Aplicação -> 6 MESES`,
+        fccTrap: 'A FCC SEMPRE tenta dizer que dados pseudonimizados ficam fora da LGPD (FALSO! Apenas dados anonimizados saem da lei) ou inverte os prazos de 1 ano e 6 meses do Marco Civil.'
+      },
+      {
+        id: 'normativos-tcego',
+        category: 'gov',
+        categoryLabel: 'Normativos Internos TCE-GO',
+        accent: 'indigo',
+        icon: '📜',
+        title: 'Normativos Internos de TI & IA do TCE-GO',
+        subtitle: 'RN 13/16 (CETI), RA 17/24 (POSI), RA 24/24 (IA), RA 14/25 (DTI) & LC 205/25',
+        priority: 'Altíssima Incidência',
+        overview: 'Atos normativos próprios do Tribunal de Contas do Estado de Goiás e legislação estadual que regem a governança de TIC, segurança da informação e uso institucional de Inteligência Artificial.',
+        keyPoints: [
+          '<strong>RN nº 13/2016 (CETI) & PDTI 2025–2026:</strong> Institui o Comitê Estratégico de Tecnologia da Informação (órgão colegiado que aprova diretrizes e o PDTI, instrumento tático-operacional alinhado à estratégia do Tribunal).',
+          '<strong>RA nº 17/2024 (Política de Segurança da Informação — POSI):</strong> Alinhada à ISO/IEC 27001, aplica-se a servidores e terceirizados, definindo classificação da informação, menor privilégio e papel do Comitê de SI.',
+          '<strong>RA nº 24/2024 (Uso de IA no TCE-GO) & LC Estadual nº 205/2025:</strong> Exigem <strong>supervisão humana obrigatória</strong>, responsabilização do servidor pelo conteúdo gerado e <strong>vedam inserir dados sigilosos, pessoais ou processos restritos</strong> em ferramentas públicas de IA.',
+          '<strong>RA nº 14/2025 (Estrutura da DTI):</strong> Define o organograma e as competências da Diretoria de Tecnologia da Informação e suas unidades vinculadas.'
+        ],
+        example: `Regra de Ouro RA nº 24/2024 (IA no TCE-GO):\n1. Supervisão humana é OBRIGATÓRIA.\n2. O servidor responde tecnicamente pelo ato/peça produzida.\n3. PROIBIDO inserir dados sigilosos ou pessoais em IAs públicas/abertas.`,
+        fccTrap: 'A Política de Segurança da Informação (RA 17/2024) alcança TODOS os usuários internos, incluindo estagiários e prestadores terceirizados — nunca é restrita apenas a servidores efetivos.'
+      }
+    ];
+
+    // Estado da Aplicação
+    let selectedStageId = 'code';
+    let currentCategory = 'all';
+    let currentSearch = '';
+    let activeModalTechId = null;
+    let simulationTimer = null;
+    let simulationIndex = 0;
+    let studiedSet = new Set();
+
+    // Carregar progresso salvo no localStorage com tratamento de erro
+    try {
+      const saved = JSON.parse(localStorage.getItem('tcego2026_studied') || '[]');
+      if (Array.isArray(saved)) studiedSet = new Set(saved);
+    } catch (e) {
+      studiedSet = new Set();
+    }
+
+    function saveStudiedState() {
+      try {
+        localStorage.setItem('tcego2026_studied', JSON.stringify(Array.from(studiedSet)));
+      } catch (e) {
+        // Ignora caso storage esteja bloqueado
+      }
+      updateStudiedCounter();
+    }
+
+    function updateStudiedCounter() {
+      const el = document.getElementById('studiedCounter');
+      if (el) el.textContent = `${studiedSet.size} / ${TECH_CATALOG.length}`;
+      const statEl = document.getElementById('heroTotalStat');
+      if (statEl) statEl.textContent = `${TECH_CATALOG.length} Itens`;
+      const btnCountEl = document.getElementById('heroTotalBtnCount');
+      if (btnCountEl) btnCountEl.textContent = `${TECH_CATALOG.length}`;
+      const catAllBtn = document.getElementById('catAllBtn');
+      if (catAllBtn) catAllBtn.textContent = `Todos (${TECH_CATALOG.length})`;
+    }
+
+    /**
+     * 3. RASTREAMENTO DINÂMICO DO PONTEIRO DO MOUSE (HOLOFOTE + TILT 3D NOS CARDS)
+     */
+    document.addEventListener('mousemove', (e) => {
+      document.documentElement.style.setProperty('--mouse-x', `${e.clientX}px`);
+      document.documentElement.style.setProperty('--mouse-y', `${e.clientY}px`);
+    });
+
+    function attachTiltPhysics() {
+      const cards = document.querySelectorAll('.tilt-card');
+      cards.forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+
+          // Calcula inclinação sutil (-6deg a +6deg)
+          const rotateX = ((y - centerY) / centerY) * -5.5;
+          const rotateY = ((x - centerX) / centerX) * 5.5;
+
+          card.style.setProperty('--card-x', `${x}px`);
+          card.style.setProperty('--card-y', `${y}px`);
+          card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+      });
+    }
+
+    /**
+     * 4. LÓGICA DO DIAGRAMA INFINITO DEVOPS (∞)
+     */
+    function selectPipelineStage(stageId, fromSimulation = false) {
+      const stage = PIPELINE_STAGES[stageId];
+      if (!stage) return;
+      selectedStageId = stageId;
+
+      if (!fromSimulation && simulationTimer) {
+        stopPipelineSimulation();
+      }
+
+      // Atualiza arcos do SVG
+      document.querySelectorAll('.stage-segment').forEach((seg) => {
+        if (seg.dataset.stage === stageId) {
+          seg.classList.add('selected-stage');
+          seg.style.opacity = '1';
+        } else {
+          seg.classList.remove('selected-stage');
+          seg.style.opacity = '0.55';
+        }
+      });
+
+      // Atualiza linhas de conexão (wires)
+      document.querySelectorAll('.wire-line').forEach((wire) => {
+        if (wire.dataset.stage === stageId) {
+          wire.classList.add('active-wire');
+          wire.setAttribute('stroke-width', '3.5');
+          wire.setAttribute('opacity', '1');
+        } else {
+          wire.classList.remove('active-wire');
+          wire.setAttribute('stroke-width', '2');
+          wire.setAttribute('opacity', '0.22');
+        }
+      });
+
+      // Atualiza nós de ferramentas conectados
+      document.querySelectorAll('.tool-node').forEach((node) => {
+        if (node.dataset.stage === stageId) {
+          node.classList.add('highlighted-node');
+          node.classList.remove('dimmed-node');
+        } else {
+          node.classList.remove('highlighted-node');
+          node.classList.add('dimmed-node');
+        }
+      });
+
+      // Atualiza botões rápidos
+      document.querySelectorAll('.stage-quick-btn').forEach((btn) => {
+        if (btn.dataset.stage === stageId) {
+          btn.classList.add('ring-2', 'ring-sky-400', 'bg-slate-800', 'text-white');
+          btn.classList.remove('bg-slate-950', 'text-slate-400');
+        } else {
+          btn.classList.remove('ring-2', 'ring-sky-400', 'bg-slate-800', 'text-white');
+          btn.classList.add('bg-slate-950', 'text-slate-400');
+        }
+      });
+
+      // Atualiza terminal de logs da pipeline
+      const stepIdx = STAGE_ORDER.indexOf(stageId) + 1;
+      const terminalEl = document.getElementById('pipelineTerminalText');
+      const badgeEl = document.getElementById('pipelineStepBadge');
+      if (terminalEl) {
+        terminalEl.textContent = `[Etapa ${stepIdx}/8] ${stage.name} → ${stage.summary}`;
+      }
+      if (badgeEl) {
+        badgeEl.textContent = `STEP ${stepIdx}/8 • ${stageId.toUpperCase()}`;
+      }
+
+      // Renderiza painel inspetor da etapa (agora isolado abaixo do diagrama em 3 colunas)
+      const toolsButtonsHtml = stage.tools
+        .map(
+          (t) => `
+          <button type="button" onclick="openTechModal('${t.id}')"
+            class="w-full text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-sky-500/50 transition flex items-center justify-between group">
+            <span class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-sky-300">${t.label}</span>
+            <span class="text-xs text-sky-400 font-mono group-hover:translate-x-0.5 transition">Abrir ficha →</span>
+          </button>`
+        )
+        .join('');
+
+      document.getElementById('stageInspectorContent').innerHTML = `
+        <div class="lg:col-span-5 space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border ${stage.badgeClass}">
+            <span class="w-2 h-2 rounded-full" style="background:${stage.color}"></span>
+            ${stage.loop}
+          </div>
+          <h3 class="text-xl sm:text-2xl font-black text-white">${stage.name}</h3>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${stage.summary}</p>
+        </div>
+
+        <div class="lg:col-span-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800">
+              <span class="font-mono text-[10px] uppercase text-sky-400 font-bold block">Entrada (Input)</span>
+              <span class="text-slate-300">${stage.input}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800">
+              <span class="font-mono text-[10px] uppercase text-emerald-400 font-bold block">Saída (Output)</span>
+              <span class="text-slate-300">${stage.output}</span>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-bold">Ferramentas do Edital nesta etapa:</div>
+            <div class="space-y-1.5">${toolsButtonsHtml}</div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+          <strong class="text-amber-300 block mb-1.5 text-xs uppercase tracking-wider">🎯 Foco Banca FCC:</strong>
+          ${stage.fccTip}
+        </div>
+      `;
+
+      // Destaque visual sutil no card isolado de informações quando o usuário clica manualmente
+      if (!fromSimulation) {
+        const card = document.getElementById('stageInspectorCard');
+        if (card) {
+          card.classList.add('ring-2', 'ring-sky-500/50');
+          setTimeout(() => card.classList.remove('ring-2', 'ring-sky-500/50'), 550);
+        }
+      }
+    }
+
+    function resetPipelineView() {
+      stopPipelineSimulation();
+      document.querySelectorAll('.stage-segment').forEach((seg) => {
+        seg.classList.remove('selected-stage');
+        seg.style.opacity = '1';
+      });
+      document.querySelectorAll('.wire-line').forEach((wire) => {
+        wire.classList.remove('active-wire');
+        wire.setAttribute('stroke-width', '2.2');
+        wire.setAttribute('opacity', '0.65');
+      });
+      document.querySelectorAll('.tool-node').forEach((node) => {
+        node.classList.remove('highlighted-node', 'dimmed-node');
+      });
+      document.getElementById('pipelineTerminalText').textContent = 'Visualização completa ativa. Clique em qualquer etapa ou ferramenta.';
+      document.getElementById('pipelineStepBadge').textContent = 'ALL';
+    }
+
+    function startPipelineSimulation() {
+      if (simulationTimer) {
+        stopPipelineSimulation();
+        return;
+      }
+
+      const packet = document.getElementById('packetTracker');
+      const circle = packet.querySelector('circle');
+      const btnLabel = document.getElementById('simBtnLabel');
+      const simDot = document.getElementById('simDot');
+
+      packet.setAttribute('visibility', 'visible');
+      btnLabel.textContent = 'Pausar Simulação';
+      simDot.classList.add('animate-ping');
+
+      const runStep = () => {
+        const stageId = STAGE_ORDER[simulationIndex];
+        const stage = PIPELINE_STAGES[stageId];
+        circle.setAttribute('cx', stage.packetPos.x);
+        circle.setAttribute('cy', stage.packetPos.y);
+        circle.setAttribute('fill', stage.color);
+        selectPipelineStage(stageId, true);
+        simulationIndex = (simulationIndex + 1) % STAGE_ORDER.length;
+      };
+
+      runStep();
+      simulationTimer = setInterval(runStep, 2200);
+    }
+
+    function stopPipelineSimulation() {
+      if (simulationTimer) {
+        clearInterval(simulationTimer);
+        simulationTimer = null;
+      }
+      const packet = document.getElementById('packetTracker');
+      const btnLabel = document.getElementById('simBtnLabel');
+      const simDot = document.getElementById('simDot');
+      if (packet) packet.setAttribute('visibility', 'hidden');
+      if (btnLabel) btnLabel.textContent = 'Rodar Fluxo Automático';
+      if (simDot) simDot.classList.remove('animate-ping');
+    }
+
+    function renderQuickStageButtons() {
+      const container = document.getElementById('stageQuickButtons');
+      container.innerHTML = STAGE_ORDER.map(
+        (id) => `
+        <button type="button" data-stage="${id}" onclick="selectPipelineStage('${id}')"
+          class="stage-quick-btn py-1.5 px-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono font-bold uppercase text-slate-400 hover:text-white transition">
+          ${id}
+        </button>`
+      ).join('');
+    }
+
+    /**
+     * 5. RENDERIZAÇÃO DO CATÁLOGO INTERATIVO DE TECNOLOGIAS E MODAL
+     */
+    const ACCENT_MAP = {
+      sky: {
+        badge: 'bg-sky-500/15 text-sky-300 border border-sky-500/30',
+        iconBg: 'bg-sky-500/15 text-sky-300 border border-sky-500/30',
+        hoverBorder: 'hover:border-sky-500/60'
+      },
+      cyan: {
+        badge: 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30',
+        iconBg: 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30',
+        hoverBorder: 'hover:border-cyan-500/60'
+      },
+      purple: {
+        badge: 'bg-purple-500/15 text-purple-300 border border-purple-500/30',
+        iconBg: 'bg-purple-500/15 text-purple-300 border border-purple-500/30',
+        hoverBorder: 'hover:border-purple-500/60'
+      },
+      amber: {
+        badge: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
+        iconBg: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
+        hoverBorder: 'hover:border-amber-500/60'
+      },
+      emerald: {
+        badge: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
+        iconBg: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
+        hoverBorder: 'hover:border-emerald-500/60'
+      },
+      indigo: {
+        badge: 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30',
+        iconBg: 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30',
+        hoverBorder: 'hover:border-indigo-500/60'
+      }
+    };
+
+    function renderTechCatalog() {
+      const grid = document.getElementById('techCardsGrid');
+      const emptyState = document.getElementById('emptySearchState');
+      const term = currentSearch.trim().toLowerCase();
+
+      const filtered = TECH_CATALOG.filter((item) => {
+        const matchesCat = currentCategory === 'all' || item.category === currentCategory;
+        if (!matchesCat) return false;
+        if (!term) return true;
+        const searchable = `${item.title} ${item.subtitle} ${item.categoryLabel} ${item.overview} ${item.fccTrap}`.toLowerCase();
+        return searchable.includes(term);
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered
+        .map((item) => {
+          const style = ACCENT_MAP[item.accent] || ACCENT_MAP.sky;
+          const isStudied = studiedSet.has(item.id);
+          return `
+            <article onclick="openTechModal('${item.id}')"
+              class="tilt-card cursor-pointer rounded-3xl bg-slate-900/90 border ${isStudied ? 'border-emerald-500/50' : 'border-slate-800'} ${style.hoverBorder} p-5 flex flex-col justify-between gap-4">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="w-11 h-11 rounded-2xl ${style.iconBg} flex items-center justify-center text-xl">
+                    ${item.icon}
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    ${isStudied ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✓ Revisado</span>' : ''}
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${style.badge}">
+                      ${item.categoryLabel.split('&')[0].trim()}
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 class="text-base font-extrabold text-white leading-snug">${item.title}</h3>
+                  <p class="text-xs text-slate-400 mt-1 line-clamp-2">${item.subtitle}</p>
+                </div>
+
+                <p class="text-xs text-slate-300/90 line-clamp-3 leading-relaxed">
+                  ${item.overview}
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
+                <span class="text-amber-300/90 font-semibold">★ ${item.priority}</span>
+                <span class="text-sky-400 font-mono font-bold">Explorar →</span>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      attachTiltPhysics();
+    }
+
+    function openTechModal(techId) {
+      const tech = TECH_CATALOG.find((t) => t.id === techId);
+      if (!tech) return;
+      activeModalTechId = techId;
+
+      const style = ACCENT_MAP[tech.accent] || ACCENT_MAP.sky;
+      const iconWrap = document.getElementById('modalIconWrap');
+      iconWrap.className = `w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-bold shrink-0 ${style.iconBg}`;
+      iconWrap.textContent = tech.icon;
+
+      const catBadge = document.getElementById('modalCategoryBadge');
+      catBadge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${style.badge}`;
+      catBadge.textContent = tech.categoryLabel;
+
+      document.getElementById('modalPriorityBadge').textContent = `★ ${tech.priority}`;
+      document.getElementById('modalTitle').textContent = tech.title;
+      document.getElementById('modalSubtitle').textContent = tech.subtitle;
+      document.getElementById('modalOverview').textContent = tech.overview;
+
+      document.getElementById('modalKeyPoints').innerHTML = tech.keyPoints
+        .map(
+          (pt) => `
+          <li class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950/70 border border-slate-800/80">
+            <span class="text-sky-400 font-bold mt-0.5">▹</span>
+            <span class="leading-relaxed">${pt}</span>
+          </li>`
+        )
+        .join('');
+
+      document.getElementById('modalExample').textContent = tech.example;
+      document.getElementById('modalFccTrap').textContent = tech.fccTrap;
+
+      updateModalStudiedButton();
+
+      const backdrop = document.getElementById('techModalBackdrop');
+      backdrop.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function updateModalStudiedButton() {
+      const btn = document.getElementById('toggleStudiedBtn');
+      if (!btn || !activeModalTechId) return;
+      const isStudied = studiedSet.has(activeModalTechId);
+      if (isStudied) {
+        btn.className = 'px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition flex items-center gap-2';
+        btn.innerHTML = '<span>✓</span><span>Marcado como Revisado</span>';
+      } else {
+        btn.className = 'px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-sky-500 hover:bg-sky-400 text-slate-950 transition flex items-center gap-2';
+        btn.innerHTML = '<span>Marcar como Revisado</span>';
+      }
+    }
+
+    function closeTechModal() {
+      document.getElementById('techModalBackdrop').classList.add('hidden');
+      document.body.style.overflow = '';
+      activeModalTechId = null;
+    }
+
+    /**
+     * 6. EVENT LISTENERS E INICIALIZAÇÃO
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderQuickStageButtons();
+      selectPipelineStage('code');
+      renderTechCatalog();
+      updateStudiedCounter();
+
+      // Botões da Pipeline
+      document.getElementById('btnSimulateFlow').addEventListener('click', startPipelineSimulation);
+      document.getElementById('heroRunPipelineBtn').addEventListener('click', () => {
+        document.getElementById('pipeline-section').scrollIntoView({ behavior: 'smooth' });
+        if (!simulationTimer) startPipelineSimulation();
+      });
+      document.getElementById('btnResetPipeline').addEventListener('click', resetPipelineView);
+
+      // Filtros de Categoria
+      document.querySelectorAll('.cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.cat-btn').forEach((b) => {
+            b.classList.remove('active', 'bg-sky-500', 'text-slate-950', 'shadow-lg', 'shadow-sky-500/20');
+            b.classList.add('bg-slate-900', 'text-slate-300', 'border', 'border-slate-800');
+          });
+          btn.classList.add('active', 'bg-sky-500', 'text-slate-950', 'shadow-lg', 'shadow-sky-500/20');
+          btn.classList.remove('bg-slate-900', 'text-slate-300', 'border', 'border-slate-800');
+          currentCategory = btn.dataset.cat;
+          renderTechCatalog();
+        });
+      });
+
+      // Busca Instantânea
+      const searchInput = document.getElementById('searchInput');
+      searchInput.addEventListener('input', (e) => {
+        currentSearch = e.target.value;
+        renderTechCatalog();
+      });
+
+      document.getElementById('clearSearchBtn').addEventListener('click', () => {
+        currentSearch = '';
+        searchInput.value = '';
+        currentCategory = 'all';
+        document.querySelector('.cat-btn[data-cat="all"]').click();
+      });
+
+      // Modal Principal
+      document.getElementById('closeTechModalBtn').addEventListener('click', closeTechModal);
+      document.getElementById('techModalBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'techModalBackdrop') closeTechModal();
+      });
+
+      document.getElementById('toggleStudiedBtn').addEventListener('click', () => {
+        if (!activeModalTechId) return;
+        if (studiedSet.has(activeModalTechId)) {
+          studiedSet.delete(activeModalTechId);
+        } else {
+          studiedSet.add(activeModalTechId);
+        }
+        saveStudiedState();
+        updateModalStudiedButton();
+        renderTechCatalog();
+      });
+
+      // Modal de Exclusões ("O que NÃO cai")
+      const exclModal = document.getElementById('exclusionsModalBackdrop');
+      document.getElementById('btnOpenExclusions').addEventListener('click', () => {
+        exclModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      });
+      document.getElementById('closeExclusionsBtn').addEventListener('click', () => {
+        exclModal.classList.add('hidden');
+        document.body.style.overflow = '';
+      });
+      exclModal.addEventListener('click', (e) => {
+        if (e.target.id === 'exclusionsModalBackdrop') {
+          exclModal.classList.add('hidden');
+          document.body.style.overflow = '';
+        }
+      });
+
+      // Fechar modais com tecla ESC
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeTechModal();
+          exclModal.classList.add('hidden');
+          document.body.style.overflow = '';
+        }
+      });
+    });
+
+    // Garante exposição explícita no escopo global para os eventos inline do SVG
+    window.selectPipelineStage = selectPipelineStage;
+    window.openTechModal = openTechModal;
+  </script>
+</body>
+</html>
